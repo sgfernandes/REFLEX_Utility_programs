@@ -1,0 +1,496 @@
+{
+  "dataset": {
+    "records_total": 338,
+    "records_coded": 293,
+    "records_to_code": 45,
+    "industrial_records": 66,
+    "industrial_unique_programs": 55,
+    "industrial_pas": 30,
+    "industrial_states": 23,
+    "industrial_queue": 37
+  },
+  "notice_tiers": {
+    "None / real-time": 6,
+    "Under 1 hour": 7,
+    "1-4 hours": 10,
+    "Day-ahead": 15,
+    "Not specified": 17
+  },
+  "characteristics": {
+    "Ancillary / frequency services": 2,
+    "Upfront / enablement payment": 11,
+    "Capacity / reservation payment": 18,
+    "Requires a specific rate/tariff": 20,
+    "Dispatched in grid emergencies": 26,
+    "Customer may opt out of events": 29,
+    "Summer-only event season": 30,
+    "Performance payment": 32
+  },
+  "events": {
+    "event_hours_n": 40,
+    "event_hours_median": 3.0,
+    "event_hours_3to4_share": 82,
+    "event_count_n": 28,
+    "event_count_median": 25.0,
+    "event_count_min": 6.0,
+    "event_count_max": 365.0
+  },
+  "price_of_speed": {
+    "n": 29,
+    "spearman_rho": 0.07,
+    "spearman_p": 0.72,
+    "log_log_slope": 0.031,
+    "log_log_slope_p": 0.591,
+    "median_usd_kw_yr_under_1hr": 70.0,
+    "median_usd_kw_yr_1hr_plus": 35.0
+  },
+  "classifier": {
+    "n": 293,
+    "n_ci": 113,
+    "auc_rf_mean": 0.701,
+    "auc_rf_sd": 0.066,
+    "auc_lr_mean": 0.677,
+    "auc_lr_sd": 0.078,
+    "top_features": [
+      {
+        "feature": "Shortest notice (min)",
+        "perm_importance": 0.085,
+        "direction_ci": "-"
+      },
+      {
+        "feature": "Max event duration",
+        "perm_importance": 0.053,
+        "direction_ci": "-"
+      },
+      {
+        "feature": "Upfront incentive",
+        "perm_importance": 0.052,
+        "direction_ci": "-"
+      },
+      {
+        "feature": "Max events per year",
+        "perm_importance": 0.041,
+        "direction_ci": "-"
+      },
+      {
+        "feature": "Performance incentive",
+        "perm_importance": 0.031,
+        "direction_ci": "+"
+      },
+      {
+        "feature": "Summer-only season",
+        "perm_importance": 0.026,
+        "direction_ci": "+"
+      }
+    ]
+  },
+  "clusters": {
+    "k": 4,
+    "silhouette": {
+      "2": 0.259,
+      "3": 0.204,
+      "4": 0.242,
+      "5": 0.254,
+      "6": 0.258,
+      "7": 0.28
+    },
+    "min_cluster_size": {
+      "2": 7,
+      "3": 7,
+      "4": 7,
+      "5": 2,
+      "6": 1,
+      "7": 1
+    },
+    "bootstrap_ari_median": 0.73,
+    "ari_vs_program_type": 0.12,
+    "sizes": {
+      "0": 7,
+      "1": 22,
+      "2": 15,
+      "3": 11
+    },
+    "dominant_type": {
+      "0": "Automated C&I",
+      "1": "Automated C&I",
+      "2": "Battery storage",
+      "3": "Automated C&I"
+    },
+    "examples": {
+      "0": "Consolidated Edison: Smart Usage Rewards for Aggregators or; Salt River: SRP Business Demand Response Program; Los Angeles: Demand Side Grid Support (DSGS) Progra",
+      "1": "Cape Light: Commercial ConnectedSolutions- Daily D; Cape Light: Commercial ConnectedSolutions- Targete; Eversource: Demand Response ConnectedSolutions- Da",
+      "2": "Connecticut Green: Energy Storage Solutions; Eversource: Energy Storage Solutions; United Illuminating: Energy Storage Solutions",
+      "3": "Tampa Electric: Load Management- Extended Option; Pacific Power: Wattsmart Business Demand Response Pro; Pacific Power: Wattsmart Business Demand Response Pro"
+    },
+    "profile": {
+      "0": {
+        "Max event duration": 4.0,
+        "Max events per year": 8.0,
+        "Shortest notice (min)": 260.0,
+        "Grid-emergency dispatch": 0.57,
+        "Frequency services": 0.0,
+        "Requires specific rate": 0.29,
+        "Event opt-out allowed": 0.43,
+        "Pilot": 0.14,
+        "Upfront incentive": null,
+        "Capacity/retention incentive": null,
+        "Performance incentive": null,
+        "Free device": 0.0,
+        "Summer-only season": 0.57,
+        "All-year season": 0.0,
+        "Includes winter": 0.14
+      },
+      "1": {
+        "Max event duration": 3.27,
+        "Max events per year": 30.44,
+        "Shortest notice (min)": 972.73,
+        "Grid-emergency dispatch": 0.23,
+        "Frequency services": 0.0,
+        "Requires specific rate": 0.36,
+        "Event opt-out allowed": 0.86,
+        "Pilot": 0.05,
+        "Upfront incentive": 0.09,
+        "Capacity/retention incentive": 0.14,
+        "Performance incentive": 0.95,
+        "Free device": 0.1,
+        "Summer-only season": 1.0,
+        "All-year season": 0.0,
+        "Includes winter": 0.0
+      },
+      "2": {
+        "Max event duration": 3.33,
+        "Max events per year": 70.0,
+        "Shortest notice (min)": 0.0,
+        "Grid-emergency dispatch": 0.4,
+        "Frequency services": 0.07,
+        "Requires specific rate": 0.47,
+        "Event opt-out allowed": 0.4,
+        "Pilot": 0.0,
+        "Upfront incentive": 0.53,
+        "Capacity/retention incentive": 0.33,
+        "Performance incentive": 0.6,
+        "Free device": 0.0,
+        "Summer-only season": 0.13,
+        "All-year season": 0.0,
+        "Includes winter": 0.2
+      },
+      "3": {
+        "Max event duration": 3.22,
+        "Max events per year": 100.83,
+        "Shortest notice (min)": 41.56,
+        "Grid-emergency dispatch": 1.0,
+        "Frequency services": 0.09,
+        "Requires specific rate": 0.27,
+        "Event opt-out allowed": 0.09,
+        "Pilot": 0.0,
+        "Upfront incentive": 0.09,
+        "Capacity/retention incentive": 0.91,
+        "Performance incentive": 0.18,
+        "Free device": 0.18,
+        "Summer-only season": 0.18,
+        "All-year season": 0.73,
+        "Includes winter": 0.0
+      }
+    }
+  },
+  "eia": {
+    "years": [
+      2013,
+      2024
+    ],
+    "trend_tests_2014_2024": {
+      "potential_mw_ind": {
+        "kendall_tau": -0.64,
+        "p": 0.006,
+        "theil_sen_slope_per_yr": -205.073,
+        "first": 16504.6,
+        "last": 14439.16
+      },
+      "actual_mw_ind": {
+        "kendall_tau": -0.31,
+        "p": 0.218,
+        "theil_sen_slope_per_yr": -162.879,
+        "first": 6883.1,
+        "last": 5080.39
+      },
+      "usd_per_kw_potential_ind": {
+        "kendall_tau": 0.53,
+        "p": 0.026,
+        "theil_sen_slope_per_yr": 1.692,
+        "first": 31.19,
+        "last": 41.74
+      },
+      "kw_per_customer_ind": {
+        "kendall_tau": 0.42,
+        "p": 0.087,
+        "theil_sen_slope_per_yr": 11.087,
+        "first": 288.9,
+        "last": 331.11
+      },
+      "ind_share_potential": {
+        "kendall_tau": -0.49,
+        "p": 0.041,
+        "theil_sen_slope_per_yr": -0.007,
+        "first": 0.53,
+        "last": 0.46
+      },
+      "potential_mw_ind_balanced": {
+        "kendall_tau": -0.38,
+        "p": 0.121,
+        "theil_sen_slope_per_yr": -175.229,
+        "first": 11459.1,
+        "last": 9168.54
+      }
+    },
+    "forecasts": {
+      "potential_mw_ind": {
+        "mae": {
+          "linear": 715.293,
+          "holt_damped": 442.886,
+          "naive": 530.699
+        },
+        "best": "holt_damped",
+        "years": [
+          2025,
+          2026,
+          2027,
+          2028,
+          2029,
+          2030
+        ],
+        "mean": [
+          14008.553,
+          13889.683,
+          13780.742,
+          13680.899,
+          13589.395,
+          13505.533
+        ],
+        "lo80": [
+          12447.306,
+          11681.747,
+          11076.583,
+          10558.405,
+          10098.341,
+          9681.276
+        ],
+        "hi80": [
+          15569.8,
+          16097.62,
+          16484.9,
+          16803.392,
+          17080.449,
+          17329.791
+        ]
+      },
+      "actual_mw_ind": {
+        "mae": {
+          "linear": 992.904,
+          "holt_damped": 876.588,
+          "naive": 1030.625
+        },
+        "best": "holt_damped",
+        "years": [
+          2025,
+          2026,
+          2027,
+          2028,
+          2029,
+          2030
+        ],
+        "mean": [
+          4987.285,
+          4931.143,
+          4880.461,
+          4834.707,
+          4793.404,
+          4756.117
+        ],
+        "lo80": [
+          3331.721,
+          2589.822,
+          2012.94,
+          1523.579,
+          1091.45,
+          700.83
+        ],
+        "hi80": [
+          6642.849,
+          7272.464,
+          7747.981,
+          8145.835,
+          8495.357,
+          8811.404
+        ]
+      },
+      "usd_per_kw_potential_ind": {
+        "mae": {
+          "linear": 2.091,
+          "holt_damped": 2.23,
+          "naive": 1.307
+        },
+        "best": "naive",
+        "years": [
+          2025,
+          2026,
+          2027,
+          2028,
+          2029,
+          2030
+        ],
+        "mean": [
+          41.738,
+          41.738,
+          41.738,
+          41.738,
+          41.738,
+          41.738
+        ],
+        "lo80": [
+          33.265,
+          29.756,
+          27.063,
+          24.793,
+          22.793,
+          20.984
+        ],
+        "hi80": [
+          50.21,
+          53.719,
+          56.412,
+          58.682,
+          60.683,
+          62.491
+        ]
+      },
+      "kw_per_customer_ind": {
+        "mae": {
+          "linear": 29.195,
+          "holt_damped": 23.21,
+          "naive": 17.392
+        },
+        "best": "naive",
+        "years": [
+          2025,
+          2026,
+          2027,
+          2028,
+          2029,
+          2030
+        ],
+        "mean": [
+          331.113,
+          331.113,
+          331.113,
+          331.113,
+          331.113,
+          331.113
+        ],
+        "lo80": [
+          269.072,
+          243.373,
+          223.654,
+          207.031,
+          192.385,
+          179.144
+        ],
+        "hi80": [
+          393.154,
+          418.852,
+          438.571,
+          455.195,
+          469.841,
+          483.081
+        ]
+      },
+      "potential_mw_ind_balanced": {
+        "mae": {
+          "linear": 2086.097,
+          "holt_damped": 1259.229,
+          "naive": 911.757
+        },
+        "best": "naive",
+        "years": [
+          2025,
+          2026,
+          2027,
+          2028,
+          2029,
+          2030
+        ],
+        "mean": [
+          9168.543,
+          9168.543,
+          9168.543,
+          9168.543,
+          9168.543,
+          9168.543
+        ],
+        "lo80": [
+          8056.823,
+          7596.333,
+          7242.987,
+          6945.102,
+          6682.661,
+          6445.395
+        ],
+        "hi80": [
+          10280.263,
+          10740.753,
+          11094.099,
+          11391.984,
+          11654.425,
+          11891.691
+        ]
+      }
+    },
+    "ind_share_potential_2024": 0.459,
+    "potential_mw_ind_2024": 14439.0,
+    "actual_mw_ind_2024": 5080.0,
+    "incentives_musd_ind_2014": 515.0,
+    "incentives_musd_ind_2024": 603.0,
+    "enrolled_ind_2014": 57129,
+    "enrolled_ind_2024": 43608,
+    "n_utilities_ind_2014": 164,
+    "n_utilities_ind_2024": 133,
+    "balanced_panel_utility_states": 55,
+    "note_reporting": "West decline is a reporting artifact: Southern California Edison reported 3,051 MW industrial potential in 2014 vs 166 MW in 2016; PG&E does not report after 2016. Restructured-market industrial DR enrolled via RTO/ISO curtailment service providers is largely absent from utility EIA-861 reporting (e.g., Northeast/PJM). Balanced panel is the preferred trend signal.",
+    "sce_potential_mw_ind": {
+      "2013": 1536.0,
+      "2014": 3051.0,
+      "2015": 2342.0,
+      "2016": 166.0,
+      "2017": 590.0,
+      "2018": 522.0,
+      "2019": 506.0,
+      "2020": 453.0,
+      "2021": 41.0,
+      "2022": 471.0,
+      "2023": 479.0,
+      "2024": 389.0
+    },
+    "note_2013": "2013 industrial enrollment (155,893) is an outlier vs. 2014 (57,129); trend tests and forecasts use 2014-2024.",
+    "regional_2014_2024_gw": {
+      "West": [
+        4.17,
+        1.33
+      ],
+      "Northeast/Mid-Atlantic": [
+        0.35,
+        0.39
+      ],
+      "Southeast": [
+        7.19,
+        7.38
+      ],
+      "Texas": [
+        0.16,
+        0.2
+      ],
+      "Midwest/Central": [
+        4.64,
+        5.13
+      ]
+    }
+  }
+}

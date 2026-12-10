@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>REFLEX Industrial Load Flexibility Program Explorer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="viz-root">
+  <header>
+    <div>
+      <h1>Industrial Load Flexibility Program Explorer</h1>
+      <p class="sub">REFLEX Task 2.6 &middot; Utility demand flexibility programs open to commercial &amp; industrial customers
+        &middot; <span id="generated"></span></p>
+    </div>
+    <button id="theme" type="button" aria-label="Toggle dark mode">◐</button>
+  </header>
+
+  <section class="filters" aria-label="Filters">
+    <input id="q" type="search" placeholder="Search utility, program, state…" aria-label="Search">
+    <select id="f-region" aria-label="Region"><option value="">All regions</option></select>
+    <select id="f-type" aria-label="Program type"><option value="">All program types</option></select>
+    <select id="f-notice" aria-label="Notice"><option value="">Any notice</option></select>
+    <select id="f-status" aria-label="Coding status">
+      <option value="">Coded + queued</option><option value="coded">Coded only</option><option value="to_code">Awaiting coding</option>
+    </select>
+    <label class="chk"><input id="f-ind" type="checkbox" checked> Industrial-relevant only</label>
+    <button id="reset" type="button">Reset</button>
+  </section>
+
+  <section class="tiles" aria-live="polite">
+    <div class="tile"><div class="num" id="t-n">–</div><div class="lab">program records</div></div>
+    <div class="tile"><div class="num" id="t-pa">–</div><div class="lab">program administrators</div></div>
+    <div class="tile"><div class="num" id="t-st">–</div><div class="lab">states</div></div>
+    <div class="tile"><div class="num" id="t-q">–</div><div class="lab">awaiting coding</div></div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>Programs by state <span class="hint">shade = number of records &middot; hatched = identified, not yet coded &middot; click a state to filter</span></h2>
+      <svg id="map" viewBox="0 0 975 610" role="img" aria-label="Map of program counts by state"></svg>
+      <div class="legend" id="map-legend"></div>
+    </div>
+    <div class="card">
+      <h2>Shortest advance notice <span class="hint">filtered records</span></h2>
+      <div id="bars" class="bars"></div>
+      <h2 style="margin-top:18px">Incentive components <span class="hint">share of coded records</span></h2>
+      <div id="bars2" class="bars"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Program table <span class="hint" id="tbl-hint"></span>
+      <button id="dl" type="button" class="link">Download filtered CSV</button></h2>
+    <div class="tablewrap">
+      <table id="tbl">
+        <thead><tr>
+          <th data-k="state">State</th><th data-k="pa_name">Program administrator</th><th data-k="prog_name">Program</th>
+          <th data-k="program_type">Type</th><th data-k="notice_tier">Notice</th><th data-k="event_season">Season</th>
+          <th data-k="incentive_type">Incentive</th><th data-k="coding_status">Status</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Trends in reported industrial demand response (EIA-861)</h2>
+    <div class="figs">
+      <figure><img src="figures/fig7_eia_industrial_mw_forecast.png" alt="Industrial DR peak savings 2013-2024 with forecast"><figcaption>Industrial DR potential and actual peak savings with 2030 forecast. The balanced panel (utilities reporting every year) is the preferred trend signal.</figcaption></figure>
+      <figure><img src="figures/fig9_eia_regional.png" alt="Industrial DR potential by region"><figcaption>Regional industrial potential. Restructured-market DR enrolled through RTO/ISO providers is largely absent from utility reporting.</figcaption></figure>
+    </div>
+  </section>
+
+  <footer>
+    Sources: LBNL demand flexibility program dataset (2026); REFLEX Automated C&amp;I screening; EIA Form 861 (2013–2024).
+    Records marked <em>awaiting coding</em> were identified but not yet characterized. Program terms change; verify with the program administrator.
+    Built by a repeatable pipeline &mdash; see the repository README.
+  </footer>
+  <div id="tip" role="tooltip"></div>
+</div>
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

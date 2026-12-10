@@ -1,0 +1,25 @@
+# REFLEX Task 2.6 program dataset - pipeline configuration.
+# All paths are relative to the repository root unless absolute.
+inputs:
+  lbnl_programs: ../lbnl_demand_flexibility_program_data_2026.xlsx
+  screening: ../automated_c&I_urls.xlsx
+  manual_coding: pipeline/manual_coding.csv        # team-maintained; never overwritten
+eia861:
+  cache_dir: ~/.cache/reflex/eia861                 # raw downloads live outside the repo
+  years: [2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024]
+  url_current: https://www.eia.gov/electricity/data/eia861/zip/f861{year}.zip
+  url_archive: https://www.eia.gov/electricity/data/eia861/archive/zip/f861{year}.zip
+outputs:
+  programs_csv: data/programs.csv
+  programs_json: docs/data/programs.json
+  coding_queue: data/coding_queue.csv
+  qa_report: data/qa_report.md
+  eia_panel: data/eia861_dr_panel.csv
+# Program types treated as industrial-relevant when offered to C&I customers.
+industrial_program_types: [Automated C&I, Agriculture, Battery storage, Thermal storage, Aggregator, Large C&I DR, Interruptible/Curtailment, Standby generator]
+regions:
+  West: [WA, OR, CA, ID, NV, UT, AZ, NM, CO, WY, MT, HI, AK]
+  Midwest/Central: [ND, SD, NE, KS, MN, IA, MO, WI, IL, IN, MI, OH, OK]
+  Texas: [TX]
+  Southeast: [AR, LA, MS, AL, GA, FL, TN, KY, NC, SC, VA, WV, PR]
+  Northeast/Mid-Atlantic: [ME, NH, VT, MA, RI, CT, NY, NJ, PA, DE, MD, DC]

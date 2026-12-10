@@ -1,0 +1,32 @@
+# REFLEX Task 2.6 program dataset - one command rebuilds everything.
+# Python is run with -E (ignore PYTHON* env vars); user site-packages hold the dependencies.
+PY := python3 -E
+
+.PHONY: all data eia analysis site paper deck serve clean
+
+all: data eia analysis site paper deck
+
+data:            ## merge sources, de-duplicate, apply team coding, derive fields, QA report
+	$(PY) pipeline/build_dataset.py
+
+eia:             ## download (cached) EIA-861 files and build the demand response panel
+	$(PY) pipeline/fetch_eia861.py
+
+analysis: data   ## descriptive stats, ML, forecasts -> analysis/results.json + figures
+	$(PY) analysis/run_analysis.py
+
+site: analysis   ## copy figures used by the explorer
+	mkdir -p docs/figures
+	cp analysis/figures/fig7_eia_industrial_mw_forecast.png analysis/figures/fig9_eia_regional.png docs/figures/
+
+paper: analysis
+	$(PY) paper/build_paper.py
+
+deck: analysis
+	$(PY) deck/build_deck.py
+
+serve:           ## preview the explorer at http://localhost:8765
+	cd docs && python3 -m http.server 8765
+
+clean:
+	rm -rf analysis/figures/*.png analysis/tables/*.csv analysis/results.json
