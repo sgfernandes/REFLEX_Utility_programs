@@ -1,8 +1,8 @@
 # REFLEX Task 2.6 program dataset - pipeline configuration.
 # All paths are relative to the repository root unless absolute.
 inputs:
-  lbnl_programs: ../lbnl_demand_flexibility_program_data_2026.xlsx
-  screening: ../automated_c&I_urls.xlsx
+  lbnl_programs: data/raw/lbnl_demand_flexibility_program_data_2026.xlsx
+  screening: data/raw/automated_c&I_urls.xlsx
   manual_coding: pipeline/manual_coding.csv        # team-maintained; never overwritten
 eia861:
   cache_dir: ~/.cache/reflex/eia861                 # raw downloads live outside the repo

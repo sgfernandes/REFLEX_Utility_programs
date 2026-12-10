@@ -14,7 +14,7 @@ from pptx.dml.color import RGBColor
 from pptx.util import Emu, Inches, Pt
 
 ROOT = Path(__file__).resolve().parents[1]
-TEMPLATE = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "REFLEX-Task 2.6 Milestone 1.2.4 DRAFT.pptx"
+TEMPLATE = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "deck" / "template" / "reflex_task26_master.pptx"
 R = json.loads((ROOT / "analysis" / "results.json").read_text())
 FIG = ROOT / "analysis" / "figures"
 ASSETS = ROOT / "deck" / "assets"

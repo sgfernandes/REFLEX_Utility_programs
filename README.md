@@ -8,6 +8,7 @@ This repository supports REFLEX Task 2.6 (Utility Programs & Rates) and Mileston
 - a conference paper draft and a results deck
 
 ```
+data/raw/   source workbooks (pipeline inputs)
 pipeline/   build_dataset.py   merge sources -> data/programs.csv, docs/data/programs.json, coding queue, QA report
             fetch_eia861.py    EIA Form 861 demand-response panel 2013-2024 (cached download)
             config.yaml        input paths, regions, which program types count as industrial-relevant
@@ -26,12 +27,13 @@ make all        # data -> eia -> analysis -> site -> paper -> deck
 make serve      # preview the explorer at http://localhost:8765
 ```
 
-Input files are set in `pipeline/config.yaml`:
+The repository is self-contained, so a fresh clone rebuilds everything:
 
-- LBNL program workbook (default: `../lbnl_demand_flexibility_program_data_2026.xlsx`)
-- REFLEX screening workbook (default: `../automated_c&I_urls.xlsx`)
-
-The deck builder uses the milestone deck in the parent folder as its template. To use a different one, pass the path: `python3 deck/build_deck.py path/to/template.pptx`.
+- **Pipeline inputs** are in `data/raw/` (paths are set in `pipeline/config.yaml`):
+  - `lbnl_demand_flexibility_program_data_2026.xlsx`: LBNL demand flexibility program dataset
+  - `automated_c&I_urls.xlsx`: REFLEX Automated C&I screening and additional-programs list
+- **EIA-861 zips** are downloaded on first run and cached in `~/.cache/reflex/eia861`. The processed panel is committed as `data/eia861_dr_panel.csv`.
+- **Deck template:** `deck/template/reflex_task26_master.pptx` holds only the REFLEX Task 2.6 slide master and layouts. To use a different template, pass its path: `python3 deck/build_deck.py path/to/template.pptx`.
 
 ## Updating the dataset (the repeatable process)
 
@@ -54,7 +56,7 @@ The site in `docs/` is fully static and needs no API keys. It vendors d3 v7.9.0,
 1. Create the GitHub repository and push this folder.
 2. Go to **Settings → Pages → Build and deployment → Deploy from a branch**, then choose `main` and `/docs`.
 
-Before making the repository public, confirm that the source workbooks and the screening notes can be shared. `data/programs.csv` and `docs/data/programs.json` include screening notes and URLs.
+This repository is public. `data/raw/`, `data/programs.csv` and `docs/data/programs.json` include the source workbooks, screening notes and program URLs.
 
 ## Method notes and caveats
 
