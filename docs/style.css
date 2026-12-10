@@ -82,6 +82,7 @@ tr.detail dt { color: var(--text-secondary); } tr.detail dd { margin: 0; color: 
 tr.detail a { color: var(--series-1); word-break: break-all; }
 .badge { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11px; border: 1px solid var(--border); }
 .badge.to_code { border-style: dashed; color: var(--text-secondary); }
+.badge.excluded { text-decoration: line-through; color: var(--text-secondary); }
 
 .figs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 figure { margin: 0; } figure img { width: 100%; background: #fff; border-radius: 6px; }

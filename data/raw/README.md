@@ -7,4 +7,6 @@
 
 EIA Form 861 files are not stored here. `pipeline/fetch_eia861.py` downloads them from eia.gov on demand and caches them outside the repo.
 
+The pipeline's augmented, industrial-focused output is `data/reflex_industrial_program_data_2026.xlsx`; the files here are never modified.
+
 To update the data, replace or extend these workbooks, run `make all`, then review `data/qa_report.md`.

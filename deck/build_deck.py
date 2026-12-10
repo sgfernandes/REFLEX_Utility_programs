@@ -21,6 +21,7 @@ ASSETS = ROOT / "deck" / "assets"
 D, E, C, K, P, CL, NT = (R[k] for k in ("dataset", "eia", "characteristics", "clusters", "price_of_speed", "classifier", "notice_tiers"))
 TT, FC = E["trend_tests_2014_2024"], E["forecasts"]
 N = D["industrial_unique_programs"]
+RF, SRC, REGU = R["reflex_fields"], D["industrial_unique_by_source"], D["industrial_unique_by_region"]
 INK, MUTED = RGBColor(0x19, 0x19, 0x19), RGBColor(0x66, 0x66, 0x66)
 
 prs = Presentation(str(TEMPLATE))
@@ -108,7 +109,8 @@ for p in s.placeholders[1].text_frame.paragraphs:
 s = title_only("Key findings")
 bullets(s, [
     f"Built a repeatable pipeline: {D['records_total']} program records; {N} unique industrial-relevant programs coded "
-    f"across {D['industrial_states']} states; {D['industrial_queue']} more identified and queued for coding",
+    f"across {D['industrial_states']} states ({SRC.get('LBNL', 0)} LBNL + {SRC.get('REFLEX-added', 0)} added by REFLEX, "
+    f"incl. manual-curtailment programs the LBNL technology screen excludes)",
     f"Programs share a common design vocabulary: 3-4 hr events, summer seasons, performance pay "
     f"({pc(C['Performance payment'])}); {pc(NT['None / real-time'] + NT['Under 1 hour'])} dispatch with <1 hr notice; "
     f"{pc(NT['Not specified'])} publish no notice terms",
@@ -144,7 +146,8 @@ for i, (h, b) in enumerate(steps):
 bullets(s, [
     "One command rebuilds everything: make all  (data → analysis → site → paper → deck)",
     "Re-running with a new LBNL release or new screening rows appends new candidates to the coding queue; team codes persist",
-    f"Current build: {D['records_coded']} coded / {D['records_to_code']} awaiting coding; EIA-861 2013-2024 cached outside the repo",
+    f"Current build: {D['records_coded']} coded / {D['records_to_code']} awaiting coding / {D['excluded']} excluded; "
+    f"exports reflex_industrial_program_data_2026.xlsx (augmented LBNL workbook)",
 ], Inches(0.6), Inches(4.45), Inches(11.1), Inches(1.6), size=15)
 
 # 4 explorer
@@ -155,18 +158,18 @@ bullets(s, [
     "Static site in /docs: no server, no API keys, works offline",
     "Search + filters (region, type, notice, coding status)",
     "State choropleth; click to filter; hover tooltips",
-    "Row details with source links; filtered CSV download",
+    "Row details: source links + REFLEX industrial fields; CSV and .xlsx download",
     "Light/dark themes; rebuilt by the pipeline",
 ], Inches(8.05), Inches(1.6), Inches(3.9), Inches(4.5), size=14)
 notes(s, "Publish by pushing the repo to GitHub and enabling Pages from the /docs folder (Settings → Pages).")
 
 # 5 coverage
-s = title_only("Coverage: coded programs are concentrated in the West and Northeast")
+s = title_only("Coverage: REFLEX coding fills the Midwest and Texas gaps, but the West still dominates")
 picture(s, "fig1_type_by_region.png", Inches(0.6), TOP, width=Inches(7.6))
 bullets(s, [
-    "Midwest has no coded industrial programs in the source data",
-    "Queue (hatched) adds manual-curtailment programs the technology screen excluded",
-    "EIA shows the most industrial DR in the Southeast and Midwest: the least-documented regions",
+    f"LBNL source: 0 Midwest and 2 Texas industrial programs; now {REGU.get('Midwest/Central', 0)} and {REGU.get('Texas', 0)} unique programs",
+    f"Added {SRC.get('REFLEX-added', 0)} programs incl. {D['technology_not_required']} manual-curtailment programs the LBNL technology screen excluded",
+    f"West {REGU.get('West', 0)} / Northeast {REGU.get('Northeast/Mid-Atlantic', 0)} vs Southeast {REGU.get('Southeast', 0)}: EIA shows the most industrial DR in the Southeast and Midwest",
 ], Inches(8.4), Inches(1.8), Inches(3.5), Inches(4.2), size=14)
 
 # 6 characteristics
@@ -180,12 +183,26 @@ bullets(s, [
 ], Inches(8.0), Inches(1.8), Inches(3.9), Inches(4.2), size=14)
 
 # 7 notice & price of speed
-s = title_only("Notice is bimodal, and speed is priced within utilities but not across them")
+s = title_only("Notice terms vary widely; speed is priced within utilities but not across them")
 picture(s, "fig2_notice_tiers.png", Inches(0.4), TOP, width=Inches(5.7))
 picture(s, "fig4_price_of_speed.png", Inches(6.25), TOP, width=Inches(5.6))
 note(s, f"Across programs: Spearman ρ = {P['spearman_rho']} (p = {P['spearman_p']}, n = {P['n']}); median ${P['median_usd_kw_yr_under_1hr']:.0f} vs "
         f"${P['median_usd_kw_yr_1hr_plus']:.0f}/kW-yr for <1 hr vs slower. Within Pacific Power's menu: $30 / $75 / $85 per kW-yr for 60-min / 7-min / real-time.",
      top=Inches(4.75))
+
+# 7b REFLEX industrial fields
+s = title_only("Industrial terms REFLEX added: enrollment, penalties, size, market links")
+pp, pen, msz, wl = RF["participation_pathway"]["counts"], RF["penalty_type"]["counts"], RF["min_size_kw"], RF["wholesale_linkage"]
+bullets(s, [
+    f"Enrollment route (n = {RF['participation_pathway']['n']}): {pp.get('direct or aggregator', 0)} direct or aggregator · "
+    f"{pp.get('direct', 0)} direct only · {pp.get('aggregator', 0)} aggregator only",
+    f"Non-performance (n = {RF['penalty_type']['n']}): {pen.get('forfeit/reduced payment', 0)} reduce/forfeit payment · "
+    f"{pen.get('removal from program', 0)} may remove customer · only {pen.get('per-kW or per-kWh penalty', 0)} charge explicit penalties",
+    f"Minimum size (n = {msz['n']}): median {msz['median']:.0f} kW; {msz['share_le_100kw']}% at ≤100 kW, so accessible to most industrial sites",
+    f"Contract term stated for {RF['contract_term_months']['n']} programs (median {RF['contract_term_months']['median']:.0f} months)",
+    f"{wl['linked']} of {wl['n']} programs reference an RTO/ISO market or emergency trigger (ISO-NE peak, ERCOT/CAISO EEA)",
+    "Coded from utility pages, tariffs and manuals with AI assistance; pending team verification",
+], Inches(0.6), TOP, Inches(11.1), Inches(4.7), size=16)
 
 # 8 archetypes
 s = title_only(f"Machine learning: {K['k']} data-driven program archetypes")
@@ -198,15 +215,28 @@ def g(c, f):
     return -1 if v is None else v
 
 
-left_ = set(prof); names = {}
-for label, key in [("Storage enablement", lambda c: g(c, "Upfront incentive")),
-                   ("Year-round capacity commitment", lambda c: g(c, "Capacity/retention incentive") + g(c, "All-year season")),
-                   ("Seasonal pay-for-performance", lambda c: g(c, "Performance incentive") + g(c, "Summer-only season"))]:
-    if len(left_) <= 1:
-        break
-    c = max(left_, key=key); names[c] = label; left_.discard(c)
-for c in left_:
-    names[c] = "Limited-event, sparse disclosure" if g(c, "Performance incentive") < 0 else "Other / mixed"
+def _label_clusters(full):
+    """Threshold-based archetype labels (robust to k and k-means label order)."""
+    L = {"sparse": ("Limited-event programs with sparse incentive disclosure", "Limited-event, sparse disclosure"),
+         "storage": ("Storage enablement (upfront payments, direct dispatch)", "Storage enablement"),
+         "year": ("Year-round capacity / curtailment commitment (faster dispatch, emergencies)", "Year-round commitment"),
+         "seasonal": ("Seasonal pay-for-performance (summer events, longer notice)", "Seasonal pay-for-performance"),
+         "other": ("Other / mixed designs", "Other / mixed")}
+    out, rest = {}, []
+    for c in prof:
+        if g(c, "Performance incentive") < 0:
+            out[c] = "sparse"
+        elif g(c, "Upfront incentive") >= 0.5:
+            out[c] = "storage"
+        else:
+            rest.append(c)
+    rest.sort(key=lambda c: g(c, "All-year season") + g(c, "Capacity/retention incentive") - g(c, "Summer-only season"), reverse=True)
+    for i, c in enumerate(rest):
+        out[c] = "year" if i == 0 and len(rest) > 1 else "seasonal" if i == len(rest) - 1 else "other"
+    return {c: L[v][0 if full else 1] for c, v in out.items()}
+
+
+names = _label_clusters(False)
 bullets(s, [f"C{c + 1} ({K['sizes'][str(c)]}): {names[c]}" for c in range(K["k"])] + [
     f"Silhouette {K['silhouette'][str(K['k'])]:.2f} (modest); bootstrap ARI {K['bootstrap_ari_median']} (stable)",
     f"ARI vs. program type = {K['ari_vs_program_type']}: archetypes cut across technologies",
@@ -258,9 +288,9 @@ bullets(s, [
     "Organize the typology around dispatch and payment terms (the archetypes), with technology as a secondary attribute",
     "Price the value of flexibility transparently: notice, duration and locational value (e.g., Xcel CO's G/T/D capacity components)",
     "Design for industrial operations: notice/commitment menus, production-aware event caps, multi-year incentive certainty, aggregator pathways",
-    "Close the documentation gap where capability is largest (Southeast, Midwest) and in manual-curtailment programs",
+    "Keep closing the documentation gap where capability is largest (Southeast, Midwest) and in large C&I curtailment programs",
     "Track flexibility in large-load tariffs and flexible interconnection; legacy reporting cannot see it",
-    "Transparency is a design feature: about a third of programs publish no notice terms",
+    f"Transparency is a design feature: {pc(NT['Not specified'])} of programs publish no notice terms; several publish no payment rate",
 ], Inches(0.6), TOP, Inches(11.1), Inches(4.7), size=16)
 
 # 14 conference plan
@@ -279,10 +309,11 @@ s = title_only("Limitations and next steps")
 bullets(s, [
     "Limitations",
     "  Program rules only: no participation or performance data, so the data cannot say which designs succeed",
-    "  Uneven regional coverage; multi-state programs (ConnectedSolutions) weigh heavily",
+    "  Utility programs only (no RTO/ISO or CSP programs); uneven regional coverage; ConnectedSolutions weighs heavily",
+    "  REFLEX-added programs and industrial fields are AI-assisted coding from public documents, pending verification",
     "  Small samples for ML (exploratory); EIA reporting breaks; forecasts are statistical baselines",
     "Next steps",
-    f"  Code the {D['industrial_queue']} queued industrial programs (Midwest, Southeast, Texas first)",
+    "  Team verification of REFLEX-coded records; add CPS Energy Large Commercial DR and Pacific Power OR record; refresh dated sources",
     "  Add evaluation and EPRI DCFlex evidence on program outcomes; link programs ↔ rates ↔ large-load tariffs",
     "  Team review of the paper draft → submit ACEEE proposal by Jan 22, 2027; publish explorer on GitHub Pages",
 ], Inches(0.6), TOP, Inches(11.1), Inches(4.8), size=16)

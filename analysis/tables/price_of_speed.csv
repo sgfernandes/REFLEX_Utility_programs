@@ -1,6 +1,13 @@
 pa_name,prog_name,notice_minutes_min,capacity_usd_per_kw_yr,perf_usd_per_kw_yr,usd_kw_yr
+MidAmerican Energy,Curtailment Program (Rider CS - Curtailment Service),120.0,60.0,,60.0
+CenterPoint Energy,CenterPoint Energy Aggregated Demand Response Program (with Enel),120.0,40.0,,40.0
+Indiana Michigan Power,Emergency Demand Response (Rider D.R.S.1 Demand Response Service - Emergency),15.0,37.44,,37.44
+Montana-Dakota Utilities Co. (implemented by CPower),Demand Response Resources Program,60.0,35.0,,35.0
+Omaha Public Power District,FlexDemand Program (Business Curtailment Program),240.0,18.68,,18.68
+Eversource,ConnectedSolutions C&I Demand Response (Targeted Dispatch / Daily Curtailment),1440.0,,45.0,45.0
 Cape Light Compact,Commercial ConnectedSolutions- Daily Dispatch,1440.0,,200.0,200.0
 Cape Light Compact,Commercial ConnectedSolutions- Targeted Dispatch,1440.0,,35.0,35.0
+Eversource,ConnectedSolutions C&I Demand Response (Mass Save; Targeted Dispatch / Daily Curtailment),1440.0,,45.0,45.0
 Eversource,Demand Response ConnectedSolutions- Daily Dispatch,1440.0,,200.0,200.0
 Eversource,Demand Response ConnectedSolutions- Targeted Dispatch,1440.0,,35.0,35.0
 National Grid,ConnectedSolutions- Daily Dispatch,1440.0,,200.0,200.0
@@ -13,7 +20,15 @@ Unitil,ConnectedSolutions for Business,1440.0,,35.0,35.0
 Unitil,ConnectedSolutions- Targeted Dispatch,1440.0,,35.0,35.0
 Rhode Island Energy,C&I ConnectedSolutions - Daily Dispatch,1440.0,,275.0,275.0
 Rhode Island Energy,C&I ConnectedSolutions - Targeted Dispatch,1440.0,,35.0,35.0
+Entergy New Orleans (Energy Smart),Energy Smart Large Commercial Demand Response (Automated Demand Response),1440.0,,50.0,50.0
+Dominion Energy Virginia,Non-Residential Distributed Generation Program,30.0,99.0,,99.0
 Austin Energy,Commercial Demand Response - Fast DR,10.0,,65.0,65.0
+CenterPoint Energy Houston Electric,Commercial Load Management Standard Offer Program,30.0,,40.0,40.0
+"Entergy Texas, Inc.",Load Management Program,60.0,,32.5,32.5
+Oncor Electric Delivery,Commercial Load Management Standard Offer Program (CLMSOP),30.0,,35.0,35.0
+Southwestern Electric Power Company (SWEPCO),Texas Load Management Standard Offer Program,60.0,,25.0,25.0
+Texas-New Mexico Power Company (TNMP),Summer Load Management Program (also Winter Load Management Program),30.0,,40.0,40.0
+Xcel Energy (Southwestern Public Service Company),Load Management Standard Offer Program,60.0,,35.0,35.0
 Los Angeles Department of Water & Power,Demand Response Program,120.0,50.0,,50.0
 Pacific Power,Wattsmart Business Demand Response Program- 60 Minute Dispatch Notification Program,60.0,30.0,,30.0
 Pacific Power,Wattsmart Business Demand Response Program- 7 Minute Dispatch Notification Program,7.0,75.0,,75.0

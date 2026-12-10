@@ -63,21 +63,28 @@ def pct(n, d):
 
 # ================================================================= 1. program dataset - descriptive
 progs = pd.read_csv(ROOT / "data" / "programs.csv")
-coded = progs[progs.coding_status != "to_code"]
+coded = progs[progs.coding_status.isin(["coded", "verified"])]
 ind = coded[coded.industrial_relevant == 1].copy()
 # multi-state programs appear once per state: collapse to unique programs on PA + name
-ind_u = ind.drop_duplicates(["pa_name", "prog_name"]).copy()
+ind_u = ind.drop_duplicates("program_key").copy()
 R["dataset"] = {
     "records_total": int(len(progs)), "records_coded": int(len(coded)),
     "records_to_code": int((progs.coding_status == "to_code").sum()),
     "industrial_records": int(len(ind)), "industrial_unique_programs": int(len(ind_u)),
     "industrial_pas": int(ind_u.pa_name.nunique()), "industrial_states": int(ind.state.nunique()),
     "industrial_queue": int(((progs.coding_status == "to_code") & (progs.industrial_relevant == 1)).sum()),
+    "excluded": int((progs.coding_status == "excluded").sum()),
+    "industrial_unique_by_source": {k: int(v) for k, v in ind_u.record_source.str.startswith("LBNL").map(
+        {True: "LBNL", False: "REFLEX-added"}).value_counts().items()},
+    "industrial_unique_by_region": {k: int(v) for k, v in ind_u.region.value_counts().items()},
+    "industrial_unique_by_type": {k: int(v) for k, v in ind_u.program_type.value_counts().items()},
+    "technology_not_required": int((pd.to_numeric(ind_u.technology_required, errors="coerce") == 0).sum()),
 }
 N = len(ind_u)
 
 # Figure 1: program type by region (records, so multi-state programs count per region served)
-order_types = ["Automated C&I", "Battery storage", "Agriculture", "Thermal storage", "Aggregator"]
+order_types = ["Automated C&I", "Large C&I DR", "Interruptible/Curtailment", "Battery storage", "Agriculture",
+               "Standby generator", "Thermal storage", "Aggregator"]
 regions = ["West", "Northeast/Mid-Atlantic", "Southeast", "Texas", "Midwest/Central"]
 ct = pd.crosstab(ind.region, ind.program_type).reindex(index=regions, columns=order_types, fill_value=0)
 queue = progs[(progs.coding_status == "to_code") & (progs.industrial_relevant == 1)].region.value_counts().reindex(regions, fill_value=0)
@@ -87,10 +94,11 @@ left = np.zeros(len(regions))
 for i, t in enumerate(order_types):
     ax.barh(regions, ct[t], left=left, color=SERIES[i], height=0.6, label=t, edgecolor="white", linewidth=1.5)
     left += ct[t].values
-ax.barh(regions, queue, left=left, color="white", edgecolor=TEXT2, hatch="////", height=0.6, linewidth=0.8,
-        label="Identified, awaiting coding")
+if queue.sum():
+    ax.barh(regions, queue, left=left, color="white", edgecolor=TEXT2, hatch="////", height=0.6, linewidth=0.8,
+            label="Identified, awaiting coding")
 for y, (c, q) in enumerate(zip(left, queue)):
-    ax.text(c + q + 0.6, y, f"{int(c)} coded + {int(q)} queued", va="center", color=TEXT, fontsize=8)
+    ax.text(c + q + 0.6, y, f"{int(c)} coded" + (f" + {int(q)} queued" if queue.sum() else ""), va="center", color=TEXT, fontsize=8)
 ax.invert_yaxis(); ax.set_xlim(0, max(left + queue) * 1.45); ax.grid(axis="y", visible=False)
 ax.set_xlabel("Program records (program x state)")
 ax.set_title("Industrial-relevant C&I programs by region and type")
@@ -127,6 +135,29 @@ for y, v in enumerate(fs.values):
 ax.set_xlim(0, N); ax.grid(axis="y", visible=False); ax.set_xlabel("Unique programs")
 ax.set_title(f"Design characteristics of industrial-relevant programs (N={N})")
 save(fig, "fig3_characteristics")
+
+# REFLEX industrial fields (coded from program pages / tariffs for the industrial sample)
+def _counts(col, split=False):
+    v = ind_u[col].dropna().astype(str).str.strip()
+    v = v[v != ""]
+    if split:
+        v = v.str.split("; ").explode()
+    return {"n": int(ind_u[col].notna().sum()), "counts": {k: int(c) for k, c in v.value_counts().items()}}
+
+
+msz = pd.to_numeric(ind_u.min_size_kw, errors="coerce")
+term = pd.to_numeric(ind_u.contract_term_months, errors="coerce")
+wl = ind_u.wholesale_linkage.dropna().astype(str)
+R["reflex_fields"] = {
+    "participation_pathway": _counts("participation_pathway"),
+    "penalty_type": _counts("penalty_type", split=True),
+    "program_status": _counts("program_status"),
+    "min_size_kw": {"n": int(msz.notna().sum()), "median": None if msz.isna().all() else float(msz.median()),
+                    "share_le_100kw": pct(int((msz <= 100).sum()), int(msz.notna().sum()))},
+    "contract_term_months": {"n": int(term.notna().sum()), "median": None if term.isna().all() else float(term.median())},
+    "wholesale_linkage": {"n": int(len(wl)), "linked": int((~wl.str.lower().str.startswith("none")).sum())},
+    "baseline_n": int(ind_u.baseline_method.notna().sum()),
+}
 
 # Event design summary
 eh = pd.to_numeric(ind_u.event_hours_max, errors="coerce")

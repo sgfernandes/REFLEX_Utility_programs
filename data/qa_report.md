@@ -1,23 +1,41 @@
-# Dataset QA report (2026-12-09)
+# Dataset QA report (2026-12-10)
 
-- Total program records: **338** (293 coded, 45 awaiting coding)
-- Industrial-relevant records: **103** (66 coded)
-- Program administrators: 100; states: 49
+- Total program records: **338** (324 coded, 0 awaiting coding, 14 excluded)
+- Industrial-relevant records: **92** = **80 unique programs** (92 records coded)
+- Industrial unique programs by region: West 29, Northeast/Mid-Atlantic 23, Southeast 12, Midwest/Central 8, Texas 8
+- Program administrators: 105; states: 49
 
 ## Industrial-relevant records by region and coding status
 
-| region                 |   coded |   to_code |   All |
-|:-----------------------|--------:|----------:|------:|
-| Midwest/Central        |       0 |         8 |     8 |
-| Northeast/Mid-Atlantic |      20 |         6 |    26 |
-| Southeast              |       7 |         9 |    16 |
-| Texas                  |       2 |         8 |    10 |
-| West                   |      37 |         6 |    43 |
-| All                    |      66 |        37 |   103 |
+| region                 |   coded |   All |
+|:-----------------------|--------:|------:|
+| Midwest/Central        |       8 |     8 |
+| Northeast/Mid-Atlantic |      23 |    23 |
+| Southeast              |      14 |    14 |
+| Texas                  |       8 |     8 |
+| West                   |      39 |    39 |
+| All                    |      92 |    92 |
 
 ## Validation issues
 
 - None
+
+## Excluded records (team coding)
+
+- IL | Ameren | Peak Time Rewards: Residential peak-time rebate; out of scope for the C&I/industrial sample.
+- IN | NIPSCO | AC Cycling: Residential AC cycling program; closed.
+- MI | Detroit Edison | Smart EV: EV managed charging; out of scope (as in LBNL).
+- CT | Eversource | EV charging: EV managed charging; out of scope (as in LBNL).
+- MA | National Grid | ConnectedSolutions C&I Demand Response (Targeted Dispatch / Daily Dispatch): Duplicate of existing LBNL records National Grid ConnectedSolutions- Daily Dispatch / Targeted Dispatch (MA statewide program). | The current National Grid page
+- PA | Met-Ed (FirstEnergy Pennsylvania) | Commercial & Industrial Demand Response Program: Closed: Act 129 C&I DR program (CPower/EnerNOC) ran summers 2017-2020; page last modified Dec 6, 2021 and FirstEnergy PA's current business program list has no 
+- FL | Florida Power & Light Company (FPL) | Commercial/Industrial Demand Reduction (CDR) Rider: Duplicate of existing LBNL record Florida Power & Light Commercial Demand Reduction (CDR rider). | Tariff rider (sheets 8.680-8.685, eff. Jan 1, 2026; credit co
+- LA | Entergy NO | Multi-famlity DR: Residential multifamily DR; out of scope for the C&I/industrial sample.
+- TX | CPS Energy (San Antonio) | My Business Rewards - Demand Response: Duplicate: actually CPS Energy My Business Rewards - Demand Response, coded under tx-centerpoint-energy-mybusiness-dr. CPS 'Demand Response - Large Commercial' 
+- ID | Avista | Peak Time Rebate: Not an Idaho C&I DR program: Avista Peak Time Rebate is a two-year pilot (launched June 2024) for a limited number of Washington residential and small commercia
+- ID | Rocky Mountain Power | Wattsmart Business Demand Response: Duplicate of existing records id-rocky-mountain-power-demand-response-advanced-dispatch-notice-program-automated-c-i-ci and id-rocky-mountain-power-demand-respo
+- ID | Rocky Mt power |  Time of day: Residential time-of-day rate; a rate, not a DR program.
+- OR | Pacific Power (PacifiCorp) | Wattsmart Business Demand Response: Duplicate of existing record pacific-power-wattsmart-business-demand-response-program (60-minute, 7-minute and real-time products; CA/WA records cite the same C
+- OR | Portland General | EV charging: EV managed charging; out of scope (as in LBNL).
 
 ## Candidate de-duplication (review)
 

@@ -1,47 +1,110 @@
 {
   "dataset": {
     "records_total": 338,
-    "records_coded": 293,
-    "records_to_code": 45,
-    "industrial_records": 66,
-    "industrial_unique_programs": 55,
-    "industrial_pas": 30,
-    "industrial_states": 23,
-    "industrial_queue": 37
+    "records_coded": 324,
+    "records_to_code": 0,
+    "industrial_records": 92,
+    "industrial_unique_programs": 80,
+    "industrial_pas": 51,
+    "industrial_states": 32,
+    "industrial_queue": 0,
+    "excluded": 14,
+    "industrial_unique_by_source": {
+      "LBNL": 52,
+      "REFLEX-added": 28
+    },
+    "industrial_unique_by_region": {
+      "West": 29,
+      "Northeast/Mid-Atlantic": 23,
+      "Southeast": 12,
+      "Midwest/Central": 8,
+      "Texas": 8
+    },
+    "industrial_unique_by_type": {
+      "Automated C&I": 35,
+      "Large C&I DR": 19,
+      "Battery storage": 10,
+      "Agriculture": 5,
+      "Interruptible/Curtailment": 4,
+      "Aggregator": 3,
+      "Standby generator": 2,
+      "Thermal storage": 2
+    },
+    "technology_not_required": 8
   },
   "notice_tiers": {
-    "None / real-time": 6,
-    "Under 1 hour": 7,
-    "1-4 hours": 10,
-    "Day-ahead": 15,
-    "Not specified": 17
+    "None / real-time": 5,
+    "Under 1 hour": 15,
+    "1-4 hours": 19,
+    "Day-ahead": 19,
+    "Not specified": 22
   },
   "characteristics": {
     "Ancillary / frequency services": 2,
-    "Upfront / enablement payment": 11,
-    "Capacity / reservation payment": 18,
-    "Requires a specific rate/tariff": 20,
-    "Dispatched in grid emergencies": 26,
+    "Upfront / enablement payment": 9,
+    "Requires a specific rate/tariff": 19,
+    "Capacity / reservation payment": 28,
     "Customer may opt out of events": 29,
-    "Summer-only event season": 30,
-    "Performance payment": 32
+    "Dispatched in grid emergencies": 40,
+    "Summer-only event season": 41,
+    "Performance payment": 52
+  },
+  "reflex_fields": {
+    "participation_pathway": {
+      "n": 78,
+      "counts": {
+        "direct or aggregator": 33,
+        "direct": 30,
+        "aggregator": 15
+      }
+    },
+    "penalty_type": {
+      "n": 61,
+      "counts": {
+        "forfeit/reduced payment": 47,
+        "removal from program": 18,
+        "per-kW or per-kWh penalty": 6,
+        "none": 5
+      }
+    },
+    "program_status": {
+      "n": 80,
+      "counts": {
+        "active": 77,
+        "pilot": 3
+      }
+    },
+    "min_size_kw": {
+      "n": 32,
+      "median": 100.0,
+      "share_le_100kw": 72
+    },
+    "contract_term_months": {
+      "n": 22,
+      "median": 36.0
+    },
+    "wholesale_linkage": {
+      "n": 80,
+      "linked": 23
+    },
+    "baseline_n": 77
   },
   "events": {
-    "event_hours_n": 40,
-    "event_hours_median": 3.0,
-    "event_hours_3to4_share": 82,
-    "event_count_n": 28,
-    "event_count_median": 25.0,
-    "event_count_min": 6.0,
+    "event_hours_n": 57,
+    "event_hours_median": 4.0,
+    "event_hours_3to4_share": 77,
+    "event_count_n": 38,
+    "event_count_median": 14.0,
+    "event_count_min": 5.0,
     "event_count_max": 365.0
   },
   "price_of_speed": {
-    "n": 29,
-    "spearman_rho": 0.07,
-    "spearman_p": 0.72,
-    "log_log_slope": 0.031,
-    "log_log_slope_p": 0.591,
-    "median_usd_kw_yr_under_1hr": 70.0,
+    "n": 44,
+    "spearman_rho": 0.01,
+    "spearman_p": 0.946,
+    "log_log_slope": 0.034,
+    "log_log_slope_p": 0.51,
+    "median_usd_kw_yr_under_1hr": 60.0,
     "median_usd_kw_yr_1hr_plus": 35.0
   },
   "classifier": {
@@ -85,49 +148,80 @@
     ]
   },
   "clusters": {
-    "k": 4,
+    "k": 3,
     "silhouette": {
-      "2": 0.259,
-      "3": 0.204,
-      "4": 0.242,
-      "5": 0.254,
-      "6": 0.258,
-      "7": 0.28
+      "2": 0.232,
+      "3": 0.252,
+      "4": 0.224,
+      "5": 0.248,
+      "6": 0.222,
+      "7": 0.224
     },
     "min_cluster_size": {
-      "2": 7,
-      "3": 7,
-      "4": 7,
-      "5": 2,
-      "6": 1,
-      "7": 1
+      "2": 28,
+      "3": 10,
+      "4": 10,
+      "5": 10,
+      "6": 10,
+      "7": 2
     },
-    "bootstrap_ari_median": 0.73,
-    "ari_vs_program_type": 0.12,
+    "bootstrap_ari_median": 0.96,
+    "ari_vs_program_type": 0.32,
     "sizes": {
-      "0": 7,
-      "1": 22,
-      "2": 15,
-      "3": 11
+      "0": 25,
+      "1": 45,
+      "2": 10
     },
     "dominant_type": {
-      "0": "Automated C&I",
+      "0": "Large C&I DR",
       "1": "Automated C&I",
-      "2": "Battery storage",
-      "3": "Automated C&I"
+      "2": "Automated C&I"
     },
     "examples": {
-      "0": "Consolidated Edison: Smart Usage Rewards for Aggregators or; Salt River: SRP Business Demand Response Program; Los Angeles: Demand Side Grid Support (DSGS) Progra",
-      "1": "Cape Light: Commercial ConnectedSolutions- Daily D; Cape Light: Commercial ConnectedSolutions- Targete; Eversource: Demand Response ConnectedSolutions- Da",
-      "2": "Connecticut Green: Energy Storage Solutions; Eversource: Energy Storage Solutions; United Illuminating: Energy Storage Solutions",
-      "3": "Tampa Electric: Load Management- Extended Option; Pacific Power: Wattsmart Business Demand Response Pro; Pacific Power: Wattsmart Business Demand Response Pro"
+      "0": "MidAmerican Energy: Curtailment Program (Rider CS - Curtai; CenterPoint Energy: CenterPoint Energy Aggregated Demand R; Indiana Michigan: Emergency Demand Response (Rider D.R.S",
+      "1": "Connecticut Green: Energy Storage Solutions; Eversource: Energy Storage Solutions; United Illuminating: Energy Storage Solutions",
+      "2": "Delmarva Power: PJM Demand Response Program (via Curta; Consolidated Edison: Smart Usage Rewards for Aggregators or; Tennessee Valley: Peak Rewards"
     },
     "profile": {
       "0": {
+        "Max event duration": 5.0,
+        "Max events per year": 10.0,
+        "Shortest notice (min)": 355.0,
+        "Grid-emergency dispatch": 0.88,
+        "Frequency services": null,
+        "Requires specific rate": null,
+        "Event opt-out allowed": null,
+        "Pilot": null,
+        "Upfront incentive": 0.0,
+        "Capacity/retention incentive": 0.44,
+        "Performance incentive": 0.84,
+        "Free device": null,
+        "Summer-only season": 0.44,
+        "All-year season": 0.36,
+        "Includes winter": 0.08
+      },
+      "1": {
+        "Max event duration": 3.25,
+        "Max events per year": 49.32,
+        "Shortest notice (min)": 702.39,
+        "Grid-emergency dispatch": 0.44,
+        "Frequency services": 0.04,
+        "Requires specific rate": 0.38,
+        "Event opt-out allowed": 0.58,
+        "Pilot": 0.02,
+        "Upfront incentive": 0.2,
+        "Capacity/retention incentive": 0.38,
+        "Performance incentive": 0.69,
+        "Free device": 0.09,
+        "Summer-only season": 0.56,
+        "All-year season": 0.18,
+        "Includes winter": 0.04
+      },
+      "2": {
         "Max event duration": 4.0,
         "Max events per year": 8.0,
-        "Shortest notice (min)": 260.0,
-        "Grid-emergency dispatch": 0.57,
+        "Shortest notice (min)": 200.0,
+        "Grid-emergency dispatch": 0.67,
         "Frequency services": 0.0,
         "Requires specific rate": 0.29,
         "Event opt-out allowed": 0.43,
@@ -136,60 +230,9 @@
         "Capacity/retention incentive": null,
         "Performance incentive": null,
         "Free device": 0.0,
-        "Summer-only season": 0.57,
-        "All-year season": 0.0,
-        "Includes winter": 0.14
-      },
-      "1": {
-        "Max event duration": 3.27,
-        "Max events per year": 30.44,
-        "Shortest notice (min)": 972.73,
-        "Grid-emergency dispatch": 0.23,
-        "Frequency services": 0.0,
-        "Requires specific rate": 0.36,
-        "Event opt-out allowed": 0.86,
-        "Pilot": 0.05,
-        "Upfront incentive": 0.09,
-        "Capacity/retention incentive": 0.14,
-        "Performance incentive": 0.95,
-        "Free device": 0.1,
-        "Summer-only season": 1.0,
-        "All-year season": 0.0,
-        "Includes winter": 0.0
-      },
-      "2": {
-        "Max event duration": 3.33,
-        "Max events per year": 70.0,
-        "Shortest notice (min)": 0.0,
-        "Grid-emergency dispatch": 0.4,
-        "Frequency services": 0.07,
-        "Requires specific rate": 0.47,
-        "Event opt-out allowed": 0.4,
-        "Pilot": 0.0,
-        "Upfront incentive": 0.53,
-        "Capacity/retention incentive": 0.33,
-        "Performance incentive": 0.6,
-        "Free device": 0.0,
-        "Summer-only season": 0.13,
-        "All-year season": 0.0,
-        "Includes winter": 0.2
-      },
-      "3": {
-        "Max event duration": 3.22,
-        "Max events per year": 100.83,
-        "Shortest notice (min)": 41.56,
-        "Grid-emergency dispatch": 1.0,
-        "Frequency services": 0.09,
-        "Requires specific rate": 0.27,
-        "Event opt-out allowed": 0.09,
-        "Pilot": 0.0,
-        "Upfront incentive": 0.09,
-        "Capacity/retention incentive": 0.91,
-        "Performance incentive": 0.18,
-        "Free device": 0.18,
-        "Summer-only season": 0.18,
-        "All-year season": 0.73,
-        "Includes winter": 0.0
+        "Summer-only season": 0.5,
+        "All-year season": 0.1,
+        "Includes winter": 0.1
       }
     }
   },

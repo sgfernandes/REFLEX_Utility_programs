@@ -17,6 +17,9 @@ R = json.loads((ROOT / "analysis" / "results.json").read_text())
 FIG = ROOT / "analysis" / "figures"
 D, E, C, K, P = R["dataset"], R["eia"], R["characteristics"], R["clusters"], R["price_of_speed"]
 CL, EV, NT = R["classifier"], R["events"], R["notice_tiers"]
+RF = R["reflex_fields"]
+SRC = D["industrial_unique_by_source"]
+REGU = D["industrial_unique_by_region"]
 N = D["industrial_unique_programs"]
 TT = E["trend_tests_2014_2024"]
 FC = E["forecasts"]
@@ -154,15 +157,21 @@ para(
     f"records using state, program administrator (PA) token matching and fuzzy name similarity; (iv) seeds a "
     f"team-maintained coding file whose entries override pipeline values on every run; and (v) derives standardized "
     f"fields (region, shortest notice in minutes, notice tier, incentive components, and payments normalized to $/kW-yr). "
-    f"A QA report lists every automated match for human review. The current build contains {D['records_total']} records, "
-    f"{D['records_coded']} coded and {D['records_to_code']} awaiting coding.")
+    f"A QA report lists every automated match for human review. The current build contains {D['records_total']} records: "
+    f"{D['records_coded']} coded, {D['records_to_code']} awaiting coding and {D['excluded']} excluded (duplicates, closed or "
+    f"out-of-scope programs). Programs added by REFLEX, and the REFLEX industrial fields (industrial eligibility, minimum "
+    f"size, participation pathway, non-performance penalty, baseline method, contract term, status and wholesale-market "
+    f"linkage), were coded from utility program pages, tariffs and manuals with AI assistance and are pending team "
+    f"verification.")
 para(
     f"Our analysis sample is the set of coded C&I-class programs of types plausibly used by industrial sites (automated C&I "
-    f"DR, agricultural/irrigation load control, C&I battery and thermal storage, and aggregator programs), excluding "
-    f"small-commercial thermostat, HVAC and water-heater programs. This yields {D['industrial_records']} program-by-state records, "
-    f"or {N} unique programs from {D['industrial_pas']} PAs in {D['industrial_states']} states. A further "
-    f"{D['industrial_queue']} industrial-relevant records (many of them manual-curtailment programs that the original "
-    f"technology screen excluded) are identified but not yet coded; they are mapped but excluded from statistics.")
+    f"DR, large C&I curtailment DR, interruptible riders, standby-generator programs, agricultural/irrigation load control, "
+    f"C&I battery and thermal storage, and aggregator programs), excluding small-commercial thermostat, HVAC and "
+    f"water-heater programs and any program coded as closed to industrial customers. This yields {D['industrial_records']} "
+    f"program-by-state records, or {N} unique programs from {D['industrial_pas']} PAs in {D['industrial_states']} states: "
+    f"{SRC.get('LBNL', 0)} from the LBNL dataset and {SRC.get('REFLEX-added', 0)} added by REFLEX, {D['technology_not_required']} "
+    f"of them manual-curtailment programs that the LBNL enabling-technology screen excludes."
+    + (f" A further {D['industrial_queue']} industrial-relevant records are identified but not yet coded." if D['industrial_queue'] else ""))
 doc.add_heading("2.2 EIA Form 861 demand response panel", level=2)
 para(
     f"We download EIA-861 annual files for {E['years'][0]}-{E['years'][1]} and assemble a utility-by-state panel of DR "
@@ -190,38 +199,54 @@ bullet("Trends and forecasts: Kendall's tau and Theil-Sen slopes for 2014-2024; 
 # ------------------------------------------------------------------ 3 results
 doc.add_heading("3. Results", level=1)
 doc.add_heading("3.1 How industrial-relevant programs are designed (RQ1)", level=2)
-f1 = figure("fig1_type_by_region", "Industrial-relevant C&I program records by region and type; hatched segments are "
-            "identified programs awaiting coding.")
+f1 = figure("fig1_type_by_region", "Industrial-relevant C&I program records by region and type"
+            + ("; hatched segments are identified programs awaiting coding." if D["industrial_queue"] else "."))
+TY = D["industrial_unique_by_type"]
 para(
-    f"Coverage is uneven (Figure {f1}): the West and Northeast account for most coded records, and the Midwest has none "
-    f"in the source dataset; the coding queue closes much of that gap. Automated C&I DR dominates, followed by C&I battery "
-    f"storage incentives and irrigation load control.")
+    f"Coverage remains uneven (Figure {f1}). The LBNL source dataset has no industrial-relevant programs in the "
+    f"Midwest/Central region and only two in Texas; REFLEX additions bring them to {REGU.get('Midwest/Central', 0)} and "
+    f"{REGU.get('Texas', 0)} unique programs, against {REGU.get('West', 0)} in the West and "
+    f"{REGU.get('Northeast/Mid-Atlantic', 0)} in the Northeast/Mid-Atlantic. Automated C&I DR is the most common type "
+    f"({TY.get('Automated C&I', 0)} programs), followed by large C&I curtailment DR ({TY.get('Large C&I DR', 0)}), C&I battery "
+    f"storage ({TY.get('Battery storage', 0)}) and irrigation load control ({TY.get('Agriculture', 0)}).")
 rows = [[k, v, pc(v)] for k, v in sorted(C.items(), key=lambda x: -x[1])]
 table(f"Prevalence of design characteristics among industrial-relevant programs (N={N} unique programs)",
       ["Characteristic", "Programs", "Share"], rows, [3.6, 1.0, 1.0])
 para(
     f"Performance payments are the most common incentive ({pc(C['Performance payment'])}), ahead of capacity/reservation "
     f"payments ({pc(C['Capacity / reservation payment'])}) and upfront enablement payments ({pc(C['Upfront / enablement payment'])}), "
-    f"which occur mostly in storage programs. About half of programs allow customers to opt out of events, and "
+    f"which occur mostly in storage programs. {pc(C['Customer may opt out of events'])} of programs allow customers to opt out of events, and "
     f"{pc(C['Requires a specific rate/tariff'])} require enrollment in a specific rate. This is a direct link between program and rate design. "
     f"Events are short and standardized: {EV['event_hours_3to4_share']}% of programs that specify a maximum event length "
     f"cap it at 3-4 hours (median {EV['event_hours_median']:.0f} h, n = {EV['event_hours_n']}), while annual event limits "
     f"vary widely from {EV['event_count_min']:.0f} to {EV['event_count_max']:.0f} (median {EV['event_count_median']:.0f}).")
 f2 = figure("fig2_notice_tiers", "Shortest advance notice allowed by each program.", 5.6)
 para(
-    f"Notice is bimodal (Figure {f2}): {NT['Day-ahead']} programs give day-ahead notice (largely the ConnectedSolutions "
-    f"family), while {NT['None / real-time'] + NT['Under 1 hour']} can dispatch with less than one hour, including real-time "
-    f"options with no notice. Nearly a third ({pc(NT['Not specified'])}) do not publish notice terms at all, a transparency gap "
+    f"Notice terms span the full range (Figure {f2}): {NT['Day-ahead']} programs give day-ahead notice, {NT['1-4 hours']} give "
+    f"one to four hours, and {NT['None / real-time'] + NT['Under 1 hour']} can dispatch with less than one hour, including "
+    f"real-time options with no notice. {pc(NT['Not specified'])} do not publish notice terms at all, a transparency gap "
     f"that matters to risk-averse industrial operators.")
 f4 = figure("fig4_price_of_speed", "Normalized payment vs. shortest notice. Dashed line: log-log OLS fit.", 5.6)
 para(
     f"Across programs we find no robust relationship between payment level and notice (Spearman rho = {P['spearman_rho']}, "
     f"p = {P['spearman_p']}; log-log slope {P['log_log_slope']}, p = {P['log_log_slope_p']}; Figure {f4}), although the median "
-    f"payment for programs allowing under one hour of notice (${P['median_usd_kw_yr_under_1hr']:.0f}/kW-yr) is double that of "
+    f"payment for programs allowing under one hour of notice (${P['median_usd_kw_yr_under_1hr']:.0f}/kW-yr) is "
+    f"{P['median_usd_kw_yr_under_1hr'] / P['median_usd_kw_yr_1hr_plus']:.1f} times that of "
     f"slower programs (${P['median_usd_kw_yr_1hr_plus']:.0f}/kW-yr). Within single utilities, by contrast, payments rise "
     f"monotonically with speed: Pacific Power's Wattsmart Business DR pays $30, $75 and $85/kW-yr for 60-minute, 7-minute "
     f"and real-time dispatch. The value of speed appears to be priced within menus but not consistently across utilities. "
     f"That is an opportunity for more transparent, value-based program pricing.")
+pp, pen, msz, wl = RF["participation_pathway"]["counts"], RF["penalty_type"]["counts"], RF["min_size_kw"], RF["wholesale_linkage"]
+para(
+    f"The REFLEX industrial fields add terms that matter to large sites but are absent from the source dataset. Of "
+    f"{RF['participation_pathway']['n']} programs with a stated enrollment route, {pp.get('direct or aggregator', 0)} accept "
+    f"either direct or aggregator enrollment, {pp.get('direct', 0)} are direct-only and {pp.get('aggregator', 0)} are "
+    f"aggregator-only. Non-performance consequences are mild: of {RF['penalty_type']['n']} programs stating them, "
+    f"{pen.get('forfeit/reduced payment', 0)} reduce or forfeit payment, {pen.get('removal from program', 0)} may remove "
+    f"the customer, and only {pen.get('per-kW or per-kWh penalty', 0)} charge an explicit per-kW or per-kWh penalty. Where a "
+    f"minimum size is published (n = {msz['n']}), the median is {msz['median']:.0f} kW and {msz['share_le_100kw']}% set it at "
+    f"100 kW or less, well within reach of most industrial sites. {wl['linked']} of {wl['n']} programs describe a link to "
+    f"an RTO/ISO market or emergency trigger, most often ISO-NE peak targeting or ERCOT/CAISO emergency alerts.")
 
 doc.add_heading("3.2 Data-driven archetypes and what makes C&I designs different (RQ2)", level=2)
 f6 = figure("fig6_cluster_heatmap", f"k-means archetypes (k={K['k']}): share of programs in each cluster with each feature; "
@@ -236,20 +261,29 @@ def g(c, f):
     return -1 if v is None else v
 
 
-# name clusters from their profiles (robust to k-means label order)
-left = set(prof)
-names = {}
-for label, key in [("Storage enablement (upfront payments, direct dispatch)", lambda c: g(c, "Upfront incentive")),
-                   ("Year-round capacity commitment (fast dispatch, emergencies, no opt-out)", lambda c: g(c, "Capacity/retention incentive") + g(c, "All-year season")),
-                   ("Seasonal pay-for-performance (day-ahead notice, opt-out allowed)", lambda c: g(c, "Performance incentive") + g(c, "Summer-only season"))]:
-    if len(left) <= 1:
-        break
-    c = max(left, key=key)
-    names[c] = label
-    left.discard(c)
-for c in left:
-    names[c] = ("Limited-event programs with sparse incentive disclosure" if g(c, "Performance incentive") < 0
-                else "Other / mixed designs")
+# name clusters from their profiles (robust to k and k-means label order)
+def _label_clusters(full):
+    """Threshold-based archetype labels (robust to k and k-means label order)."""
+    L = {"sparse": ("Limited-event programs with sparse incentive disclosure", "Limited-event, sparse disclosure"),
+         "storage": ("Storage enablement (upfront payments, direct dispatch)", "Storage enablement"),
+         "year": ("Year-round capacity / curtailment commitment (faster dispatch, emergencies)", "Year-round commitment"),
+         "seasonal": ("Seasonal pay-for-performance (summer events, longer notice)", "Seasonal pay-for-performance"),
+         "other": ("Other / mixed designs", "Other / mixed")}
+    out, rest = {}, []
+    for c in prof:
+        if g(c, "Performance incentive") < 0:
+            out[c] = "sparse"
+        elif g(c, "Upfront incentive") >= 0.5:
+            out[c] = "storage"
+        else:
+            rest.append(c)
+    rest.sort(key=lambda c: g(c, "All-year season") + g(c, "Capacity/retention incentive") - g(c, "Summer-only season"), reverse=True)
+    for i, c in enumerate(rest):
+        out[c] = "year" if i == 0 and len(rest) > 1 else "seasonal" if i == len(rest) - 1 else "other"
+    return {c: L[v][0 if full else 1] for c, v in out.items()}
+
+
+names = _label_clusters(True)
 rows = []
 for c in range(K["k"]):
     ex = memb[memb.cluster == c].drop_duplicates("prog_name").head(2)
@@ -263,8 +297,8 @@ para(
     f"{K['bootstrap_ari_median']}. Two findings stand out. First, archetypes cut across technology types (ARI vs. program "
     f"type = {K['ari_vs_program_type']}): how a program calls and pays for flexibility is a distinct design axis from what "
     f"equipment it targets, which supports organizing a typology around dispatch and payment terms. Second, the "
-    f"archetypes correspond closely to the program models practitioners describe: capacity-commitment DR, seasonal "
-    f"pay-for-performance, and storage enablement. A fourth cluster is defined largely by missing disclosure.")
+    f"archetypes map onto program models practitioners describe: "
+    + "; ".join(f"{names[c].split(' (')[0].lower()} (C{c + 1}, n = {K['sizes'][str(c)]})" for c in range(K["k"])) + ".")
 f5 = figure("fig5_classifier_importance", "Permutation importance of design features for classifying C&I vs. residential "
             "programs (random forest).", 5.6)
 tf = CL["top_features"]
@@ -318,15 +352,17 @@ f9 = figure("fig9_eia_regional", "Industrial DR potential by region (EIA-861).")
 reg = E["regional_2014_2024_gw"]
 para(
     f"Regionally (Figure {f9}), reported industrial DR is concentrated in the Southeast ({reg['Southeast'][1]:.1f} GW) and "
-    f"Midwest/Central ({reg['Midwest/Central'][1]:.1f} GW), the regions with the fewest coded programs in the characteristics "
-    f"database. Low values for the Northeast and Texas reflect market structure (industrial DR there flows mainly through "
+    f"Midwest/Central ({reg['Midwest/Central'][1]:.1f} GW), regions that the LBNL source dataset barely covers and where "
+    f"the characteristics database still has fewer programs ({REGU.get('Southeast', 0)} and {REGU.get('Midwest/Central', 0)}) "
+    f"than the West. Low values for the Northeast and Texas reflect market structure (industrial DR there flows mainly through "
     f"RTO/ISO and ERCOT programs) rather than a lack of flexibility.")
 
 # ------------------------------------------------------------------ 4 discussion
 doc.add_heading("4. Discussion: Implications for the Future of Industrial Programs", level=1)
 bullet("Mismatch between where capability is and where design data exist. The regions with the most reported industrial "
-       "DR are the least documented. Completing the coding queue, especially vertically integrated Southeast and "
-       "Midwest utilities and manual-curtailment programs, is a prerequisite for credible design guidance.")
+       "DR are the least documented. REFLEX coding of manual-curtailment programs and Midwest, Southeast and Texas utilities "
+       "narrows the gap, but broader coverage of vertically integrated utilities remains a prerequisite for credible design "
+       "guidance.")
 bullet("Rising cost per kW is a signal, not just a cost. Higher spending per kW alongside fewer, larger participants "
        "suggests programs are paying more to retain existing large loads. Value-based pricing, such as transparent menus "
        "that price notice, duration and locational value (e.g., Xcel Colorado's generation, transmission and distribution "
@@ -338,15 +374,17 @@ bullet("Design for industrial operations, not thermostats. The classifier shows 
 bullet("Large new loads change the baseline. Forecasts based on legacy reporting cannot see flexibility built into new "
        "data centers and advanced manufacturing via large-load tariffs and flexible interconnection. Tracking those "
        "provisions alongside programs is the natural next step.")
-bullet("Transparency is itself a design feature. Roughly one-third of programs do not publish notice terms, and one "
-       "archetype is defined by missing incentive disclosure. Standardized public program terms would lower search and "
-       "evaluation costs for industrial energy managers.")
+bullet(f"Transparency is itself a design feature. {pc(NT['Not specified'])} of programs do not publish notice terms, and "
+       f"several large C&I programs publish no payment rate at all. Standardized public program terms would lower search and "
+       f"evaluation costs for industrial energy managers.")
 
 doc.add_heading("5. Limitations", level=1)
 para(
     "The characteristics database describes published program rules and contains no participation or performance data, "
-    "so it cannot identify which designs succeed. Coverage is uneven by region, and multi-state programs dominate some "
-    "statistics (ConnectedSolutions). Payment normalization requires assumptions (e.g., monthly payments annualized over "
+    "so it cannot identify which designs succeed. It covers utility-administered programs only, not RTO/ISO or "
+    "curtailment-service-provider programs. Coverage is uneven by region, and the ConnectedSolutions family still weighs "
+    "heavily in the Northeast. REFLEX-added programs and industrial fields were coded with AI assistance from public "
+    "documents (some dated or incomplete) and await team verification. Payment normalization requires assumptions (e.g., monthly payments annualized over "
     "the event season). Machine-learning results rest on small samples and should be read as exploratory pattern "
     "detection. EIA-861 data contain reporting discontinuities and exclude most RTO/ISO-direct industrial DR; forecasts are "
     "statistical baselines over a short series.")
@@ -357,7 +395,7 @@ para(
     "summer seasons and performance payments, organized into a few archetypes defined by how flexibility is called and "
     "paid for rather than by technology. Reported industrial DR capability has been flat to declining for a decade while "
     "costs per kW rose. Without design change, statistical baselines point to more of the same through 2030. Next steps "
-    "are to complete coding of identified programs, add participation and evaluation evidence (including EPRI DCFlex "
+    "are to verify the REFLEX-coded programs, extend coverage of large C&I programs, add participation and evaluation evidence (including EPRI DCFlex "
     "utility input), link programs to rates and large-load tariffs, and update the open dataset and explorer through the "
     "repeatable pipeline.")
 

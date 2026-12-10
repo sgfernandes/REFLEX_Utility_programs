@@ -12,6 +12,7 @@ eia861:
 outputs:
   programs_csv: data/programs.csv
   programs_json: docs/data/programs.json
+  programs_xlsx: data/reflex_industrial_program_data_2026.xlsx   # augmented LBNL workbook (industrial gap closed)
   coding_queue: data/coding_queue.csv
   qa_report: data/qa_report.md
   eia_panel: data/eia861_dr_panel.csv

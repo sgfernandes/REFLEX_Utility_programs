@@ -1,56 +1,81 @@
 pa_name,prog_name,state,program_type,cluster
-Connecticut Green Bank,Energy Storage Solutions,CT,Battery storage,2
-Eversource,Energy Storage Solutions,CT,Battery storage,2
-United Illuminating Company,Energy Storage Solutions,CT,Battery storage,2
+MidAmerican Energy,Curtailment Program (Rider CS - Curtailment Service),IL,Interruptible/Curtailment,0
+CenterPoint Energy,CenterPoint Energy Aggregated Demand Response Program (with Enel),IN,Aggregator,0
+Indiana Michigan Power,Emergency Demand Response (Rider D.R.S.1 Demand Response Service - Emergency),IN,Interruptible/Curtailment,0
+Consumers Energy,Commercial & Industrial Demand Response Program,MI,Large C&I DR,0
+Montana-Dakota Utilities Co. (implemented by CPower),Demand Response Resources Program,MN,Large C&I DR,0
+Omaha Public Power District,FlexDemand Program (Business Curtailment Program),NE,Large C&I DR,0
+Oklahoma Gas & Electric,Business Demand Response (BDR) Program,OK,Large C&I DR,0
+Alliant Energy (Wisconsin Power and Light),Interruptible Rider (Schedule Cp-INT),WI,Interruptible/Curtailment,0
+Connecticut Green Bank,Energy Storage Solutions,CT,Battery storage,1
+Eversource,ConnectedSolutions C&I Demand Response (Targeted Dispatch / Daily Curtailment),CT,Large C&I DR,0
+Eversource,Energy Storage Solutions,CT,Battery storage,1
+United Illuminating Company,C&I Automated Demand Response (ADR) Program,CT,Large C&I DR,0
+United Illuminating Company,Energy Storage Solutions,CT,Battery storage,1
 Cape Light Compact,Commercial ConnectedSolutions- Daily Dispatch,MA,Automated C&I,1
 Cape Light Compact,Commercial ConnectedSolutions- Targeted Dispatch,MA,Automated C&I,1
+Eversource,ConnectedSolutions C&I Demand Response (Mass Save; Targeted Dispatch / Daily Curtailment),MA,Large C&I DR,0
 Eversource,Demand Response ConnectedSolutions- Daily Dispatch,MA,Automated C&I,1
 Eversource,Demand Response ConnectedSolutions- Targeted Dispatch,MA,Automated C&I,1
 National Grid,ConnectedSolutions- Daily Dispatch,MA,Automated C&I,1
 National Grid,ConnectedSolutions- Targeted Dispatch,MA,Automated C&I,1
 Unitil,Commercial ConnectedSolutions- Daily Dispatch,MA,Automated C&I,1
 Unitil,Commercial ConnectedSolutions- Targeted Dispatch,MA,Automated C&I,1
-Efficiency Maine,Large Battery Incentives,ME,Battery storage,2
+Delmarva Power,PJM Demand Response Program (via Curtailment Service Providers),MD,Aggregator,2
+Efficiency Maine,Large Battery Incentives,ME,Battery storage,1
 Eversource,Large Business ConnectedSolutions- Daily Dispatch,NH,Automated C&I,1
 Eversource,Large Business ConnectedSolutions- Targeted Dispatch,NH,Automated C&I,1
-Eversource,Small Business Battery Storage,NH,Battery storage,2
 Unitil,ConnectedSolutions for Business,NH,Battery storage,1
 Unitil,ConnectedSolutions- Targeted Dispatch,NH,Automated C&I,1
-Consolidated Edison,Smart Usage Rewards for Aggregators or Direct Enrollees- Long Term Dynamic Load Management (AUTO-DLM),NY,Automated C&I,0
+Consolidated Edison,Smart Usage Rewards for Aggregators or Direct Enrollees- Long Term Dynamic Load Management (AUTO-DLM),NY,Automated C&I,2
 Rhode Island Energy,C&I ConnectedSolutions - Daily Dispatch,RI,Automated C&I,1
 Rhode Island Energy,C&I ConnectedSolutions - Targeted Dispatch,RI,Automated C&I,1
 Entergy Arkansas,Agricultural Irrigation Load Control Program,AR,Agriculture,1
-Florida Power & Light,Commercial Demand Reduction,FL,Automated C&I,2
-Tampa Electric,Load Management- Extended Option,FL,Automated C&I,3
-Tennessee Valley Authority,Thermal Storage Incentives,MS,Thermal storage,2
-Duke Energy Carolinas,Winter Bring Your Own kW,SC,Automated C&I,2
-Dominion Energy,Non-Residential Curtailment Program,VA,Automated C&I,2
+Southwestern Electric Power Company (SWEPCO) - Arkansas,Load Management Standard Offer Program,AR,Large C&I DR,0
+Florida Power & Light,Commercial Demand Reduction,FL,Automated C&I,1
+Tampa Electric,Load Management- Extended Option,FL,Automated C&I,1
+Tampa Electric,Standby Generator Program (Standby Generator Rider GSSG-1),FL,Standby generator,0
+LG&E and KU (Kentucky Utilities),Business Demand Response,KY,Large C&I DR,0
+Entergy New Orleans (Energy Smart),Energy Smart Large Commercial Demand Response (Automated Demand Response),LA,Automated C&I,0
+Tennessee Valley Authority,Thermal Storage Incentives,MS,Thermal storage,1
+Tennessee Valley Authority (TVA EnergyRight) with local power companies,Peak Rewards,MS,Large C&I DR,2
+Tennessee Valley Authority (TVA EnergyRight) with local power companies,PowerFlex,MS,Interruptible/Curtailment,0
+Dominion Energy,Non-Residential Curtailment Program,VA,Automated C&I,1
+Dominion Energy Virginia,Non-Residential Distributed Generation Program,VA,Standby generator,0
 Austin Energy,Commercial Demand Response - Fast DR,TX,Automated C&I,1
-Austin Energy,Thermal Energy Storage,TX,Thermal storage,2
-Salt River Project,SRP Business Demand Response Program,AZ,Automated C&I,0
+Austin Energy,Thermal Energy Storage,TX,Thermal storage,1
+CenterPoint Energy Houston Electric,Commercial Load Management Standard Offer Program,TX,Large C&I DR,0
+"Entergy Texas, Inc.",Load Management Program,TX,Large C&I DR,0
+Oncor Electric Delivery,Commercial Load Management Standard Offer Program (CLMSOP),TX,Large C&I DR,0
+Southwestern Electric Power Company (SWEPCO),Texas Load Management Standard Offer Program,TX,Large C&I DR,0
+Texas-New Mexico Power Company (TNMP),Summer Load Management Program (also Winter Load Management Program),TX,Large C&I DR,0
+Xcel Energy (Southwestern Public Service Company),Load Management Standard Offer Program,TX,Large C&I DR,0
+Salt River Project,SRP Business Demand Response Program,AZ,Automated C&I,2
 Los Angeles Department of Water & Power,Demand Response Program,CA,Automated C&I,1
-Los Angeles Department of Water & Power,Demand Side Grid Support (DSGS) Program,CA,Battery storage,0
-Pacific Gas & Electric,Automated Demand Response,CA,Automated C&I,2
-Pacific Power,Wattsmart Business Demand Response Program- 60 Minute Dispatch Notification Program,CA,Automated C&I,3
-Pacific Power,Wattsmart Business Demand Response Program- 7 Minute Dispatch Notification Program,CA,Automated C&I,3
-Pacific Power,Wattsmart Business Demand Response Program- Real-Time Dispatch Program,CA,Automated C&I,3
+Los Angeles Department of Water & Power,Demand Side Grid Support (DSGS) Program,CA,Battery storage,2
+Pacific Gas & Electric,Automated Demand Response,CA,Automated C&I,1
+Pacific Power,Wattsmart Business Demand Response Program- 60 Minute Dispatch Notification Program,CA,Automated C&I,1
+Pacific Power,Wattsmart Business Demand Response Program- 7 Minute Dispatch Notification Program,CA,Automated C&I,1
+Pacific Power,Wattsmart Business Demand Response Program- Real-Time Dispatch Program,CA,Automated C&I,1
 Sacramento Municipal Utility District,PowerDirect Automated Demand Response Program,CA,Automated C&I,1
-Southern California Edison,Agricultural and Pumping Interruptible Program (AP-I),CA,Agriculture,3
-Southern California Edison,Capacity Bidding Program Elect,CA,Automated C&I,0
-Xcel Energy,Aggregator Virtual Power Plant Program,CO,Aggregator,3
-Xcel Energy,Renewable Battery Connect - Commercial,CO,Battery storage,3
-Hawaiian Electric Company,Fast Demand Response,HI,Automated C&I,3
-Hawaiian Electric Company,Power Partnership Programs - Commercial battery,HI,Battery storage,2
+San Diego Gas & Electric,Capacity Bidding Program (CBP),CA,Large C&I DR,2
+San Diego Gas & Electric,Emergency Load Reduction Program (ELRP),CA,Large C&I DR,0
+Southern California Edison,Agricultural and Pumping Interruptible Program (AP-I),CA,Agriculture,1
+Southern California Edison,Capacity Bidding Program Elect,CA,Automated C&I,2
+Xcel Energy,Aggregator Virtual Power Plant Program,CO,Aggregator,1
+Hawaiian Electric Company,Fast Demand Response,HI,Automated C&I,1
+Hawaiian Electric Company,Power Partnership Programs - Commercial battery,HI,Battery storage,1
 Idaho Power,Flex Peak,ID,Automated C&I,1
 Idaho Power,Irrigation Peak Rewards,ID,Agriculture,1
-Rocky Mountain Power,Demand Response- Advanced Dispatch Notice program,ID,Automated C&I,3
-Rocky Mountain Power,Demand Response- Real-Time Dispatch program,ID,Automated C&I,3
-Rocky Mountain Power,Wattsmart Battery Program,ID,Battery storage,2
-Public Service Company of New Mexico,PNM Peak Saver,NM,Automated C&I,0
+Rocky Mountain Power,Demand Response- Advanced Dispatch Notice program,ID,Automated C&I,1
+Rocky Mountain Power,Demand Response- Real-Time Dispatch program,ID,Automated C&I,1
+Rocky Mountain Power,Wattsmart Battery Program,ID,Battery storage,1
+El Paso Electric,Commercial Load Management (New Mexico),NM,Large C&I DR,0
+Public Service Company of New Mexico,PNM Peak Saver,NM,Automated C&I,2
 PacifiCorp,Irrigation Load Control,OR,Agriculture,1
-Portland General Electric Company,Energy Partner On Demand,OR,Automated C&I,0
-Rocky Mountain Power,Wattsmart Batteries,UT,Battery storage,2
+Portland General Electric Company,Energy Partner On Demand,OR,Automated C&I,2
+Rocky Mountain Power,Wattsmart Batteries,UT,Battery storage,1
 Pacific Power,Irrigation Load Control,WA,Agriculture,1
-Pacific Power,WattSmart Batteries,WA,Battery storage,2
-Puget Sound Energy,Flex C&I,WA,Automated C&I,0
-Rocky Mountain Power,Demand Response- Peak Management Program,WY,Automated C&I,3
+Pacific Power,WattSmart Batteries,WA,Battery storage,1
+Puget Sound Energy,Flex C&I,WA,Automated C&I,2
+Rocky Mountain Power,Demand Response- Peak Management Program,WY,Automated C&I,1

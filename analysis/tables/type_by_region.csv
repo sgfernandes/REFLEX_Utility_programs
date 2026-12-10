@@ -1,6 +1,6 @@
-region,Automated C&I,Battery storage,Agriculture,Thermal storage,Aggregator
-West,24,7,5,0,1
-Northeast/Mid-Atlantic,14,6,0,0,0
-Southeast,4,0,1,2,0
-Texas,1,0,0,1,0
-Midwest/Central,0,0,0,0,0
+region,Automated C&I,Large C&I DR,Interruptible/Curtailment,Battery storage,Agriculture,Standby generator,Thermal storage,Aggregator
+West,24,3,0,6,5,0,0,1
+Northeast/Mid-Atlantic,14,3,0,5,0,0,0,1
+Southeast,4,4,1,0,1,2,2,0
+Texas,1,6,0,0,0,0,1,0
+Midwest/Central,0,4,3,0,0,0,0,1

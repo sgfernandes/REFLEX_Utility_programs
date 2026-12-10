@@ -9,7 +9,8 @@ This repository supports REFLEX Task 2.6 (Utility Programs & Rates) and Mileston
 
 ```
 data/raw/   source workbooks (pipeline inputs)
-pipeline/   build_dataset.py   merge sources -> data/programs.csv, docs/data/programs.json, coding queue, QA report
+pipeline/   build_dataset.py   merge sources -> data/programs.csv, docs/data/programs.json,
+                               data/reflex_industrial_program_data_2026.xlsx, coding queue, QA report
             fetch_eia861.py    EIA Form 861 demand-response panel 2013-2024 (cached download)
             config.yaml        input paths, regions, which program types count as industrial-relevant
             manual_coding.csv  team-maintained coding; created on first run, never overwritten
@@ -40,14 +41,30 @@ The repository is self-contained, so a fresh clone rebuilds everything:
 1. **New source data.** Drop in a new LBNL release or add rows to the screening workbook, then run `make data`.
    - New candidates are de-duplicated against coded programs.
    - Remaining candidates are appended to `pipeline/manual_coding.csv` with `coding_status = to_code`.
-2. **Code programs.** In `pipeline/manual_coding.csv`, fill in any field: notice text, event limits, incentives, plus the REFLEX-specific fields `industrial_eligible`, `min_size_kw`, `participation_pathway`, `penalty_type`, `baseline_method`, `contract_term_months` and `program_status`.
+2. **Code programs.** In `pipeline/manual_coding.csv`, fill in any field: notice text, event limits, incentives, plus the REFLEX-specific fields `industrial_eligible`, `min_size_kw`, `participation_pathway`, `penalty_type`, `baseline_method`, `contract_term_months`, `program_status` and `wholesale_linkage`. Rows may also be added for LBNL records (by `program_id`) to fill REFLEX fields.
    - Set `coding_status` to `coded` (or `verified`), and record `coder` and `coded_date`.
    - Non-empty values here override the source on every run.
-   - Set `coding_status = excluded` to drop a false positive from the industrial sample.
+   - Set `coding_status = excluded` to drop a false positive from the industrial sample. Coding `industrial_eligible = 0` (commercial / small-business only) also removes a program from the industrial sample.
 3. **Review `data/qa_report.md`.** It lists every automated de-duplication and URL match, plus validation issues.
 4. **Run `make all`.** Statistics, figures, paper and deck all regenerate from the same data. Every number in the paper and deck is read from `analysis/results.json`.
 
-Known items for reviewers: in the current queue, *National Grid "ConnectedSolutions"* and *Rocky Mountain Power "DR"* may duplicate coded records. Their utility names or program names were too generic to match automatically.
+## Augmented dataset: `data/reflex_industrial_program_data_2026.xlsx`
+
+Built on every `make data` (and copied to `docs/data/` for download from the explorer). It closes the industrial gap in the LBNL workbook, which itself is never modified:
+
+- adds the large C&I curtailment, interruptible and standby-generator programs that the LBNL technology screen excluded, plus REFLEX-screened programs in under-covered regions (Midwest, Texas, Southeast)
+- adds the REFLEX industrial fields (see step 2 above)
+- adds `program_key` / `n_states` so multi-state programs are counted once
+- adds normalized notice (minutes, tier) and payments ($/kW-yr, $/kWh)
+- repairs garbled characters in LBNL free text
+
+Sheets: `Introduction`, `data_dictionary` (LBNL vs. REFLEX origin of every field), `industrial_programs`, `all_programs`.
+
+**Coding status (Dec. 10, 2026).** The 38 queued industrial candidates and the REFLEX fields for all 66 LBNL industrial records were coded from utility program pages, tariffs and manuals with AI assistance (`coder` column). They are **pending team review**: check `notes` for dated or partial sources before citing a program. Known follow-ups:
+
+- add CPS Energy "Demand Response – Large Commercial"
+- add an Oregon record for Pacific Power Wattsmart Business DR
+- complete SDG&E Capacity Bidding and United Illuminating, whose source pages could not be read
 
 ## Publishing the explorer on GitHub Pages
 
@@ -60,7 +77,8 @@ This repository is public. `data/raw/`, `data/programs.csv` and `docs/data/progr
 
 ## Method notes and caveats
 
-- **Industrial-relevant sample.** Coded C&I programs of type Automated C&I, Agriculture, Battery storage, Thermal storage or Aggregator, plus queued Large C&I DR, Interruptible and Standby generator programs. Multi-state programs are counted once in program-level statistics.
+- **Industrial-relevant sample.** Coded C&I programs of type Automated C&I, Large C&I DR, Interruptible/Curtailment, Standby generator, Agriculture, Battery storage, Thermal storage or Aggregator, excluding records coded `excluded` or `industrial_eligible = 0`. Agricultural pumping programs are kept per REFLEX scope (industrial, agricultural and water loads). Multi-state programs are counted once (`program_key`) in program-level statistics.
+- **Scope.** Utility-administered programs only. RTO/ISO and curtailment-service-provider programs are not covered.
 - **Notice.** `notice_minutes_min` is the *shortest* notice the program allows, parsed from free text by rules. Spot-check it before citing.
 - **Payment normalization.** `$/kW per month` values are multiplied by the number of event-season months to give $/kW-yr.
 - **EIA-861 data.**

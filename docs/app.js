@@ -7,6 +7,8 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const fmtNotice = (m) => m == null ? "–" : m === 0 ? "none" : m < 60 ? `${m} min` : m < 1440 ? `${m / 60} hr` : "day-ahead";
 
+  const isCoded = (r) => r.coding_status === "coded" || r.coding_status === "verified";
+  const yn = (v) => v == null ? null : v ? "yes" : "no";
   let ALL = [], stateFilter = "", sortKey = "state", sortAsc = true;
 
   // ---------------------------------------------------------------- theme toggle (wins both ways over OS setting)
@@ -29,7 +31,7 @@
     const ind = $("#f-ind").checked;
     return ALL.filter((r) =>
       (!ind || r.industrial_relevant === 1) && (!reg || r.region === reg) && (!typ || r.program_type === typ) &&
-      (!nt || r.notice_tier === nt) && (!st || (st === "coded" ? r.coding_status !== "to_code" : r.coding_status === "to_code")) &&
+      (!nt || r.notice_tier === nt) && (!st || (st === "coded" ? isCoded(r) : r.coding_status === st)) &&
       (ignoreState || !stateFilter || r.state === stateFilter) &&
       (!q || `${r.state} ${r.pa_name} ${r.prog_name} ${r.program_type} ${r.region}`.toLowerCase().includes(q)));
   }
@@ -123,6 +125,12 @@
       f("Upfront incentive", money(r.upfront_amount, r.upfront_unit)), f("Capacity incentive", money(r.capacity_amount, r.capacity_unit)),
       f("Performance incentive", money(r.perf_amount, r.perf_unit)),
       f("Normalized capacity", r.capacity_usd_per_kw_yr == null ? null : `$${Math.round(r.capacity_usd_per_kw_yr)}/kW-yr`),
+      f("Program in states", r.n_states > 1 ? `${r.n_states} (counted once as a unique program)` : null),
+      f("Industrial customers eligible", yn(r.industrial_eligible)), f("Minimum size", r.min_size_kw == null ? null : `${r.min_size_kw} kW`),
+      f("Participation", esc(r.participation_pathway)), f("Non-performance", esc(r.penalty_type)),
+      f("Baseline / M&V", esc(r.baseline_method)), f("Contract term", r.contract_term_months == null ? null : `${r.contract_term_months} months`),
+      f("Program status", esc(r.program_status)), f("Wholesale market link", esc(r.wholesale_linkage)),
+      f("Notes", esc(r.notes)),
       f("Links", urls),
     ].join("")}</dl>`;
   }
@@ -153,11 +161,14 @@
   function render() {
     const rows = filtered();
     $("#t-n").textContent = rows.length;
+    $("#t-u").textContent = new Set(rows.map((r) => r.program_key)).size;
     $("#t-pa").textContent = new Set(rows.map((r) => r.pa_name)).size;
     $("#t-st").textContent = new Set(rows.map((r) => r.state)).size;
     $("#t-q").textContent = rows.filter((r) => r.coding_status === "to_code").length;
     renderMap(filtered(true));
-    const coded = rows.filter((r) => r.coding_status !== "to_code");
+    // bars count unique coded programs (multi-state programs once)
+    const seen = new Set();
+    const coded = rows.filter((r) => isCoded(r) && !seen.has(r.program_key) && seen.add(r.program_key));
     renderBars($("#bars"), TIERS.map((t) => [t, coded.filter((r) => r.notice_tier === t).length]), coded.length);
     renderBars($("#bars2"), [
       ["Performance", coded.filter((r) => r.has_performance === 1).length],

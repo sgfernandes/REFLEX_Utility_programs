@@ -39,12 +39,12 @@ def p(rel: str) -> Path:
 # Fields the team can fill in manual_coding.csv (any schema field may be overridden).
 NEW_CODING_FIELDS = [
     "industrial_eligible", "min_size_kw", "participation_pathway", "penalty_type",
-    "baseline_method", "contract_term_months", "program_status",
+    "baseline_method", "contract_term_months", "program_status", "wholesale_linkage",
 ]
 MANUAL_META = ["coding_status", "coder", "coded_date", "notes"]
 
 OUTPUT_FIELDS = [
-    "program_id", "state", "region", "pa_name", "prog_name", "program_type", "customer_class",
+    "program_id", "program_key", "n_states", "state", "region", "pa_name", "prog_name", "program_type", "customer_class",
     "industrial_relevant", "record_source", "coding_status", "technology_required", "pilot",
     "has_opt_out", "has_enrollment_cap", "event_season", "event_hours_max", "event_count_max",
     "total_event_hours_max", "event_window_summer", "event_notification", "notice_minutes_min",
@@ -52,7 +52,7 @@ OUTPUT_FIELDS = [
     "incentive_type", "has_upfront", "has_capacity", "has_performance", "incentive_free_device",
     "upfront_amount", "upfront_unit", "capacity_amount", "capacity_unit", "perf_amount", "perf_unit",
     "capacity_usd_per_kw_yr", "perf_usd_per_kw_yr", "perf_usd_per_kwh",
-    *NEW_CODING_FIELDS, "urls",
+    *NEW_CODING_FIELDS, "notes", "urls",
 ]
 
 
@@ -117,6 +117,16 @@ def notice_tier(m):
     return "Day-ahead"
 
 
+def fix_text(v):
+    """Repair UTF-8 text that was decoded as cp1252 (e.g. 'â€“' -> '–') in source free-text fields."""
+    if not isinstance(v, str) or "â" not in v and "Ã" not in v:
+        return v
+    try:
+        return v.encode("cp1252").decode("utf-8")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        return v.replace("â€“", "–").replace("â€”", "—").replace("â€™", "’")
+
+
 def first_number(v):
     if v is None or (isinstance(v, float) and pd.isna(v)):
         return None
@@ -158,7 +168,9 @@ def per_kwh(amount, unit):
 # ----------------------------------------------------------------------------- loaders
 def load_lbnl() -> pd.DataFrame:
     d = pd.read_excel(p(CFG["inputs"]["lbnl_programs"]), sheet_name="data")
-    d = d[d.state.notna() & d.prog_name.notna()].copy()
+    d = d[d.state.notna() & d.prog_name.notna()].copy()   # drops the blank trailing row
+    for c in d.columns[d.dtypes == object]:
+        d[c] = d[c].map(fix_text)
     d["record_source"] = "LBNL EMP 2026 program dataset"
     d["coding_status"] = "coded"
     d["technology_required"] = 1
@@ -316,9 +328,14 @@ def derive(df: pd.DataFrame) -> pd.DataFrame:
 
     df["event_window_summer"] = df.apply(window, axis=1)
     ind_types = set(CFG["industrial_program_types"])
+    elig = pd.to_numeric(df.get("industrial_eligible"), errors="coerce")
     df["industrial_relevant"] = (
         (df.customer_class == "Commercial and/or Industrial") & df.program_type.isin(ind_types)
+        & (df.coding_status != "excluded") & (elig != 0)      # team coding can remove false positives
     ).astype(int)
+    # unique-program key: multi-state programs (one record per state) share a key
+    df["program_key"] = [slug(a, n) for a, n in zip(df.pa_name, df.prog_name)]
+    df["n_states"] = df.groupby("program_key").state.transform("nunique")
     return df
 
 
@@ -354,6 +371,92 @@ def apply_manual(df: pd.DataFrame, manual: pd.DataFrame) -> pd.DataFrame:
             num = pd.to_numeric(v, errors="coerce")
             df.loc[pid, c] = num if pd.notna(num) and c not in ("state", "notes", "coder", "coded_date") else v
     return df.reset_index()
+
+
+# ----------------------------------------------------------------------------- workbook export
+REFLEX_DICTIONARY = {
+    "program_id": "Unique record ID (state + administrator + program + type + customer class).",
+    "program_key": "Unique PROGRAM key (administrator + program name). Multi-state programs share a key; count unique program_key values, not rows, for program-level statistics.",
+    "n_states": "Number of states in which this program appears (records sharing program_key).",
+    "region": "REFLEX region (pipeline/config.yaml).",
+    "industrial_relevant": "1 if C&I-class, of an industrial-relevant program type, not excluded by team coding, and not coded commercial-only (industrial_eligible = 0). Defines the industrial sample.",
+    "record_source": "LBNL EMP 2026 program dataset, or REFLEX screening (failed automation screen / additional_programs list).",
+    "coding_status": "coded (LBNL or REFLEX), verified, to_code (identified, not yet coded), excluded (closed, duplicate, or not C&I DR; see notes).",
+    "technology_required": "1 if the program requires an enabling technology (LBNL inclusion criterion); 0 for manual-curtailment programs added by REFLEX.",
+    "event_window_summer": "Summer event window (hours), from LBNL start/end hour fields.",
+    "notice_minutes_min": "Shortest advance notice the program allows, in minutes, parsed by rule from event_notification (0 = real-time). Spot-check before citing.",
+    "notice_tier": "notice_minutes_min grouped: None / real-time, Under 1 hour, 1-4 hours, Day-ahead, Not specified.",
+    "has_upfront": "1 if the program pays an upfront / enablement incentive (from incentive_type).",
+    "has_capacity": "1 if the program pays a capacity / retention / reservation incentive (from incentive_type).",
+    "has_performance": "1 if the program pays a performance incentive for delivered kW or kWh (from incentive_type).",
+    "upfront_amount": "First upfront incentive amount (numeric, $).", "upfront_unit": "Unit of upfront_amount.",
+    "capacity_amount": "First retention/capacity incentive amount (numeric, $).", "capacity_unit": "Unit of capacity_amount.",
+    "perf_amount": "First performance incentive amount (numeric, $).", "perf_unit": "Unit of perf_amount.",
+    "capacity_usd_per_kw_yr": "Capacity incentive normalized to $/kW-yr ($/kW-month x event-season months). Blank for non-$/kW units.",
+    "perf_usd_per_kw_yr": "Performance incentive normalized to $/kW-yr where the unit is $/kW. Blank otherwise.",
+    "perf_usd_per_kwh": "Performance incentive in $/kWh where the unit is $/kWh.",
+    "industrial_eligible": "REFLEX: 1 if industrial customers may enroll; 0 if limited to commercial / small business.",
+    "min_size_kw": "REFLEX: minimum curtailable / enrolled kW or minimum peak demand to qualify.",
+    "participation_pathway": "REFLEX: direct, aggregator, or direct or aggregator.",
+    "penalty_type": "REFLEX: non-performance consequence (none; forfeit/reduced payment; per-kW or per-kWh penalty; removal from program).",
+    "baseline_method": "REFLEX: how performance is measured (customer baseline, firm service level, committed kW vs. meter, ...).",
+    "contract_term_months": "REFLEX: minimum enrollment / contract term in months.",
+    "program_status": "REFLEX: active, closed, or pilot (2026).",
+    "wholesale_linkage": "REFLEX: ISO/RTO market tie (e.g. ERCOT ERS, ISO-NE FCM) or 'none stated'.",
+    "notes": "Coder notes and caveats (source screening notes for REFLEX-added programs).",
+    "urls": "Source URLs, separated by ' | '.",
+}
+
+
+def write_workbook(out: pd.DataFrame) -> None:
+    """Augmented, industrial-focused version of the LBNL workbook (the LBNL source file is never modified)."""
+    path = p(CFG["outputs"]["programs_xlsx"])
+    lbnl_dict = pd.read_excel(p(CFG["inputs"]["lbnl_programs"]), sheet_name="data_dictionary")
+    lbnl_dict = dict(zip(lbnl_dict.Field, lbnl_dict.Definition))
+    dict_rows = []
+    for c in out.columns:
+        if c in REFLEX_DICTIONARY:
+            dict_rows.append((c, REFLEX_DICTIONARY[c], "REFLEX (added or derived)"))
+        else:
+            dict_rows.append((c, lbnl_dict.get(c, ""), "LBNL"))
+    ind = out[out.industrial_relevant == 1]
+    ind_coded = ind[ind.coding_status.isin(["coded", "verified"])]
+    by_src = ind_coded.drop_duplicates("program_key").record_source.value_counts()
+    intro = [
+        "REFLEX Task 2.6 industrial demand-flexibility program dataset (augmented from LBNL 2026)",
+        f"Generated {dt.date.today().isoformat()} by reflex-program-explorer/pipeline/build_dataset.py. Do not edit by hand: edit pipeline/manual_coding.csv and rebuild.",
+        "",
+        "Source: LBNL Energy Markets & Planning, 'The state of demand flexibility programs: 2026 update' dataset (Murphy, Neill, Lan, Sutar; Dec. 2026),",
+        "file lbnl_demand_flexibility_program_data_2026.xlsx (unchanged). Please cite the LBNL dataset for all LBNL-sourced records.",
+        "",
+        "What REFLEX added to close the industrial gap:",
+        "1. Manual-curtailment / large C&I DR, interruptible and standby-generator programs that the LBNL technology screen excluded, plus additional programs from REFLEX screening (record_source starts with 'Screening').",
+        "2. REFLEX industrial fields: industrial_eligible, min_size_kw, participation_pathway, penalty_type, baseline_method, contract_term_months, program_status, wholesale_linkage.",
+        "3. De-duplication: program_key / n_states identify multi-state programs; count unique program_key for program-level statistics.",
+        "4. Normalized fields: notice_minutes_min / notice_tier from free-text notice, $/kW-yr and $/kWh incentive values, region.",
+        "5. Text repair of garbled characters in LBNL free-text fields; the blank trailing LBNL row is dropped.",
+        "",
+        f"Industrial sample (sheet industrial_programs): {len(ind)} records / {ind.program_key.nunique()} unique programs; "
+        f"{len(ind_coded)} records / {ind_coded.program_key.nunique()} unique programs coded "
+        f"({', '.join(f'{k}: {v}' for k, v in by_src.items())}).",
+        f"Coded industrial programs by region (unique): "
+        + ", ".join(f"{k} {v}" for k, v in ind_coded.drop_duplicates("program_key").region.value_counts().items()) + ".",
+        "",
+        "Caveats: utility-administered programs only (ISO/RTO and CSP wholesale programs are not covered); fields describe program rules,",
+        "not enrollment or performance; REFLEX-coded values come from utility web pages, tariffs and manuals (see urls, notes) and should be",
+        "re-verified before citing a specific program. Records with coding_status = excluded are kept for transparency but are not in the industrial sample.",
+    ]
+    with pd.ExcelWriter(path, engine="openpyxl") as xw:
+        pd.DataFrame({"REFLEX industrial program dataset": intro}).to_excel(xw, sheet_name="Introduction", index=False)
+        pd.DataFrame(dict_rows, columns=["Field", "Definition", "Origin"]).to_excel(xw, sheet_name="data_dictionary", index=False)
+        ind.to_excel(xw, sheet_name="industrial_programs", index=False)
+        out.to_excel(xw, sheet_name="all_programs", index=False)
+        for ws in xw.book.worksheets:
+            ws.freeze_panes = "A2"
+            for col in ws.columns:
+                width = max(len(str(c.value or "")) for c in list(col)[:60])
+                ws.column_dimensions[col[0].column_letter].width = min(max(10, width + 2), 60)
+        xw.book["Introduction"].column_dimensions["A"].width = 160
 
 
 # ----------------------------------------------------------------------------- main
@@ -422,16 +525,24 @@ def main():
         {"generated": dt.date.today().isoformat(), "n": len(records), "records": records}, indent=0))
     queue = out[out.coding_status == "to_code"]
     queue.to_csv(p(CFG["outputs"]["coding_queue"]), index=False)
+    write_workbook(out)
 
     ind = out[out.industrial_relevant == 1]
     lines = [
         f"# Dataset QA report ({dt.date.today().isoformat()})", "",
-        f"- Total program records: **{len(out)}** ({(out.coding_status != 'to_code').sum()} coded, {len(queue)} awaiting coding)",
-        f"- Industrial-relevant records: **{len(ind)}** ({(ind.coding_status != 'to_code').sum()} coded)",
+        f"- Total program records: **{len(out)}** ({out.coding_status.isin(['coded', 'verified']).sum()} coded, "
+        f"{len(queue)} awaiting coding, {(out.coding_status == 'excluded').sum()} excluded)",
+        f"- Industrial-relevant records: **{len(ind)}** = **{ind.program_key.nunique()} unique programs** "
+        f"({ind.coding_status.isin(['coded', 'verified']).sum()} records coded)",
+        "- Industrial unique programs by region: " + ", ".join(
+            f"{k} {v}" for k, v in ind.drop_duplicates('program_key').region.value_counts().items()),
+
         f"- Program administrators: {out.pa_name.nunique()}; states: {out.state.nunique()}", "",
         "## Industrial-relevant records by region and coding status", "",
         pd.crosstab(ind.region, ind.coding_status, margins=True).to_markdown(), "",
         "## Validation issues", "", *(f"- {i}" for i in issues or ["None"]), "",
+        "## Excluded records (team coding)", "",
+        *(f"- {r.state} | {r.pa_name} | {r.prog_name}: {str(r.notes)[:160]}" for r in out[out.coding_status == 'excluded'].itertuples()), "",
         "## Candidate de-duplication (review)", "", *(f"- {l}" for l in dedup_log), "",
         "## URL attachment (review)", "", *(f"- {l}" for l in url_log), "",
     ]
