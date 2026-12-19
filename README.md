@@ -3,7 +3,8 @@
 This repository supports REFLEX Task 2.6 (Utility Programs & Rates) and Milestone 2.2.4 (program technical brief). It contains:
 
 - a repeatable dataset of utility demand-flexibility programs open to industrial customers
-- a searchable map and table site for GitHub Pages
+- the Rates and Programs Database merged with the industrial programs from the LBNL and FEMP sources (no residential, de-duplicated)
+- a searchable map and table site for GitHub Pages (program explorer + rates & programs database page)
 - an analysis of the data: descriptive statistics, machine learning, and EIA-861 forecasts
 - a conference paper draft and a results deck
 
@@ -12,10 +13,12 @@ data/raw/   source workbooks (pipeline inputs)
 pipeline/   build_dataset.py   merge sources -> data/programs.csv, docs/data/programs.json,
                                data/reflex_industrial_program_data_2026.xlsx, coding queue, QA report
             fetch_eia861.py    EIA Form 861 demand-response panel 2013-2024 (cached download)
+            build_rates_programs.py  Rates & Programs Database + LBNL industrial + FEMP -> data/rates_and_programs_database.xlsx,
+                               data/rates_programs.csv, docs/data/rates_programs.json (runs femp_classify.py, merge_rates_programs.py)
             config.yaml        input paths, regions, which program types count as industrial-relevant
             manual_coding.csv  team-maintained coding; created on first run, never overwritten
 analysis/   run_analysis.py    -> results.json, figures/, tables/
-docs/       static explorer (index.html, app.js, style.css, vendor/, data/)  <- GitHub Pages root
+docs/       static explorer (index.html + app.js, rates.html + rates.js, style.css, vendor/, data/)  <- GitHub Pages root
 paper/      build_paper.py     -> REFLEX_ACEEE2027_industrial_programs_DRAFT.docx; ACEEE_SSI2027_proposal.md
 deck/       build_deck.py      -> REFLEX_Task2.6_programs_results_DRAFT.pptx (uses the Task 2.6 slide master)
 ```
@@ -24,7 +27,7 @@ deck/       build_deck.py      -> REFLEX_Task2.6_programs_results_DRAFT.pptx (us
 
 ```bash
 pip3 install --user -r requirements.txt
-make all        # data -> eia -> analysis -> site -> paper -> deck
+make all        # data -> eia -> rates -> analysis -> site -> paper -> deck
 make serve      # preview the explorer at http://localhost:8765
 ```
 
@@ -33,6 +36,8 @@ The repository is self-contained, so a fresh clone rebuilds everything:
 - **Pipeline inputs** are in `data/raw/` (paths are set in `pipeline/config.yaml`):
   - `lbnl_demand_flexibility_program_data_2026.xlsx`: LBNL demand flexibility program dataset
   - `automated_c&I_urls.xlsx`: REFLEX Automated C&I screening and additional-programs list
+  - `rates_programs_database_121726.xlsx`: LBNL Rates and Programs Database (base for the merged database, Dec. 17, 2026 version)
+  - `femp_utility_navigator_20251103.csv`: data file behind the [FEMP Utility Program Navigator](https://www.energy.gov/cmei/femp/femp-utility-program-navigator) (tool last updated Sep. 30, 2025; re-checked Dec. 18, 2026, unchanged)
 - **EIA-861 zips** are downloaded on first run and cached in `~/.cache/reflex/eia861`. The processed panel is committed as `data/eia861_dr_panel.csv`.
 - **Deck template:** `deck/template/reflex_task26_master.pptx` holds only the REFLEX Task 2.6 slide master and layouts. To use a different template, pass its path: `python3 deck/build_deck.py path/to/template.pptx`.
 
@@ -65,6 +70,23 @@ Sheets: `Introduction`, `data_dictionary` (LBNL vs. REFLEX origin of every field
 - add CPS Energy "Demand Response – Large Commercial"
 - add an Oregon record for Pacific Power Wattsmart Business DR
 - complete SDG&E Capacity Bidding and United Illuminating, whose source pages could not be read
+
+## Merged Rates and Programs Database: `data/rates_and_programs_database.xlsx`
+
+Built by `make rates` (and copied to `docs/data/` for download from the rates page). It starts from the Rates and Programs Database and adds industrial programs from two sources:
+
+- **LBNL demand flexibility dataset.** Residential records are removed. C&I records of an industrial-relevant type (Automated C&I, Agriculture, Aggregator, Battery storage, Thermal storage) are added, one row per program, with the REFLEX coding (minimum size, penalty, contract term, enrollment pathway, baseline). Small-commercial thermostat, HVAC and water-heater programs are left out.
+- **FEMP Utility Program Navigator.** Demand response and time-variable pricing entries only. FEMP has no customer-class field, so class is inferred from each summary (`femp_classify.py`). Residential, commercial-only, mass-market device, EV and natural-gas entries are removed. Entries with no stated class are kept and marked "review".
+
+**De-duplication.** New rows are matched to existing rows by state, utility (including parent companies, e.g. Northern States Power = Xcel Energy) and program-name similarity, with rate codes required to agree.
+- Matches at similarity 0.85 or above are skipped. Matches from 0.60 to 0.85 were reviewed by hand; the decisions are recorded in `FORCE_DUP*` / `FORCE_DISTINCT` in `merge_rates_programs.py`.
+- Exact duplicates inside the base are removed, keeping the more complete row.
+- A final check fails the build if two rows share a utility, program name and state.
+- Rows that share a name but not a state are state-specific tariffs.
+
+The workbook adds three columns (`Data Source`, `Eligibility Screen (merge)`, `Duplicate Check (merge)`) and a `Merge Notes` sheet that lists every skipped duplicate and every removed program.
+
+**Current build (Dec. 18, 2026):** 632 entries. That is 266 base rows (268 minus 2 duplicates; there were no residential base rows), 52 LBNL programs and 314 FEMP programs. 149 candidates were skipped as duplicates, and 34 added rows still carry a "possible duplicate" flag for team review. FEMP rows carry only FEMP's summary text, so their tariff detail columns are blank.
 
 ## Publishing the explorer on GitHub Pages
 

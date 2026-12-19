@@ -4,6 +4,8 @@ inputs:
   lbnl_programs: data/raw/lbnl_demand_flexibility_program_data_2026.xlsx
   screening: data/raw/automated_c&I_urls.xlsx
   manual_coding: pipeline/manual_coding.csv        # team-maintained; never overwritten
+  rates_programs_base: data/raw/rates_programs_database_121726.xlsx   # LBNL Rates and Programs Database (base, 12/17/26)
+  femp_navigator: data/raw/femp_utility_navigator_20251103.csv        # FEMP Utility Program Navigator data file
 eia861:
   cache_dir: ~/.cache/reflex/eia861                 # raw downloads live outside the repo
   years: [2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024]
@@ -16,6 +18,10 @@ outputs:
   coding_queue: data/coding_queue.csv
   qa_report: data/qa_report.md
   eia_panel: data/eia861_dr_panel.csv
+  femp_classified: data/femp_drtvp_classified.csv                     # FEMP DR + TVP with inferred customer class
+  rates_programs_xlsx: data/rates_and_programs_database.xlsx           # base + LBNL industrial + FEMP (no residential, de-duplicated)
+  rates_programs_csv: data/rates_programs.csv
+  rates_programs_json: docs/data/rates_programs.json
 # Program types treated as industrial-relevant when offered to C&I customers.
 industrial_program_types: [Automated C&I, Agriculture, Battery storage, Thermal storage, Aggregator, Large C&I DR, Interruptible/Curtailment, Standby generator]
 regions:

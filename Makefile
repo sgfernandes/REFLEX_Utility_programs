@@ -2,15 +2,20 @@
 # Python is run with -E (ignore PYTHON* env vars); user site-packages hold the dependencies.
 PY := python3 -E
 
-.PHONY: all data eia analysis site paper deck serve clean
+.PHONY: all data eia rates analysis site paper deck serve clean
 
-all: data eia analysis site paper deck
+all: data eia rates analysis site paper deck
 
 data:            ## merge sources, de-duplicate, apply team coding, derive fields, QA report
 	$(PY) pipeline/build_dataset.py
 
 eia:             ## download (cached) EIA-861 files and build the demand response panel
 	$(PY) pipeline/fetch_eia861.py
+
+rates: data      ## Rates & Programs Database + industrial LBNL and FEMP programs (needs `make eia` once for the EIA-861 2024 file)
+	$(PY) pipeline/build_rates_programs.py
+	mkdir -p docs/data
+	cp data/rates_and_programs_database.xlsx docs/data/
 
 analysis: data   ## descriptive stats, ML, forecasts -> analysis/results.json + figures
 	$(PY) analysis/run_analysis.py
