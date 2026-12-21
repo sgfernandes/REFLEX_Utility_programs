@@ -68,4 +68,4 @@ The source workbooks, coded inventory, merged CSV/JSON/workbook, analysis code, 
 
 ## GitHub Pages
 
-The static site is in `docs/` and needs no API keys. Enable GitHub Pages from branch `main`, folder `/docs`. The home page loads `docs/data/rates_programs.json` and links the merged workbook at `docs/data/rates_and_programs_database.xlsx`.
+The static site is in `docs/` and needs no API keys. Enable GitHub Pages from branch `main`, folder `/docs`. Both `index.html` and `programs.html` render the same 632-entry database from `docs/data/rates_programs.json` and link the merged workbook at `docs/data/rates_and_programs_database.xlsx`; the site build copies the home page to the compatibility route so they stay aligned.

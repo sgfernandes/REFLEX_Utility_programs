@@ -2,12 +2,80 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="refresh" content="0; url=index.html">
-  <link rel="canonical" href="index.html">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>REFLEX Rates &amp; Programs Database</title>
+  <title>REFLEX Industrial Rates &amp; Programs Database</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <p>The 632-entry database has moved to <a href="index.html">the home page</a>.</p>
+<div class="viz-root">
+  <header>
+    <div>
+      <nav class="tabs"><a href="index.html">Rates &amp; programs database</a></nav>
+      <h1>Industrial Rates &amp; Programs Database</h1>
+      <p class="sub">Industrial rate structures and load flexibility programs: LBNL Rates and Programs Database, plus industrial programs from the
+        LBNL demand flexibility dataset and the FEMP Utility Program Navigator (residential removed, de-duplicated)
+        &middot; <span id="generated"></span>
+        &middot; <a href="data/rates_and_programs_database.xlsx" download>Download database (.xlsx)</a></p>
+    </div>
+    <button id="theme" type="button" aria-label="Toggle dark mode">◐</button>
+  </header>
+
+  <section class="filters" aria-label="Filters">
+    <input id="q" type="search" placeholder="Search utility, rate or program, description…" aria-label="Search">
+    <select id="f-region" aria-label="Region"><option value="">All regions</option></select>
+    <select id="f-cat" aria-label="Rate / program type"><option value="">All rate &amp; program types</option></select>
+    <select id="f-entry" aria-label="Entry type"><option value="">Rates, riders &amp; programs</option></select>
+    <select id="f-disp" aria-label="Dispatchability"><option value="">Any dispatchability</option></select>
+    <select id="f-src" aria-label="Source"><option value="">All sources</option></select>
+    <button id="reset" type="button">Reset</button>
+  </section>
+
+  <section class="tiles" aria-live="polite">
+    <div class="tile"><div class="num" id="t-n">–</div><div class="lab">rates &amp; programs</div></div>
+    <div class="tile"><div class="num" id="t-u">–</div><div class="lab">utilities &amp; administrators</div></div>
+    <div class="tile"><div class="num" id="t-st">–</div><div class="lab">jurisdictions</div></div>
+    <div class="tile"><div class="num" id="t-d">–</div><div class="lab">dispatchable</div></div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>Rates &amp; programs by state <span class="hint">shade = entries available in the state (multi-state entries count in each) &middot; click a state to filter</span></h2>
+      <svg id="map" viewBox="0 0 975 610" role="img" aria-label="Map of rate and program counts by state"></svg>
+      <div class="legend" id="map-legend"></div>
+    </div>
+    <div class="card">
+      <h2>Rate &amp; program type <span class="hint">share of entries; an entry can have several</span></h2>
+      <div id="bars" class="bars wide"></div>
+      <h2 style="margin-top:18px">Source <span class="hint">share of entries</span></h2>
+      <div id="bars2" class="bars wide"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Rates &amp; programs <span class="hint" id="tbl-hint"></span>
+      <button id="dl" type="button" class="link">Download filtered CSV</button></h2>
+    <div class="tablewrap">
+      <table id="tbl">
+        <thead><tr>
+          <th data-k="state_label">State</th><th data-k="utility">Utility / administrator</th><th data-k="name">Rate or program</th>
+          <th data-k="entry_type">Entry</th><th data-k="program_rate_type">Type</th><th data-k="dispatchable">Dispatch</th>
+          <th data-k="min_demand">Min. demand</th><th data-k="source">Source</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    Sources: LBNL Rates and Programs Database (base, Dec. 17, 2026); LBNL demand flexibility program dataset (2026), industrial-relevant C&amp;I programs;
+    FEMP Utility Program Navigator (demand response and time-variable pricing; data updated Sep. 30, 2025).
+    FEMP entries carry only FEMP's summary, and entries marked "review" have no stated customer class. The workbook's <em>Merge Notes</em> sheet
+    lists every skipped duplicate and removed program. Terms change; verify with the utility.
+  </footer>
+  <div id="tip" role="tooltip"></div>
+</div>
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
+<script src="rates.js"></script>
 </body>
 </html>
