@@ -3,88 +3,79 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>REFLEX Industrial Load Flexibility Program Explorer</title>
+  <title>REFLEX Industrial Rates &amp; Programs Database</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="viz-root">
   <header>
     <div>
-      <nav class="tabs"><a href="index.html" aria-current="page">Program explorer</a><a href="rates.html">Rates &amp; programs database</a></nav>
-      <h1>Industrial Load Flexibility Program Explorer</h1>
-      <p class="sub">REFLEX Task 2.6 &middot; Utility demand flexibility programs open to commercial &amp; industrial customers
+      <nav class="tabs"><a href="index.html" aria-current="page">Rates &amp; programs database</a><a href="programs.html">Industrial program explorer</a></nav>
+      <h1>Industrial Rates &amp; Programs Database</h1>
+      <p class="sub">Industrial rate structures and load flexibility programs: LBNL Rates and Programs Database, plus industrial programs from the
+        LBNL demand flexibility dataset and the FEMP Utility Program Navigator (residential removed, de-duplicated)
         &middot; <span id="generated"></span>
-        &middot; <a href="data/reflex_industrial_program_data_2026.xlsx" download>Download dataset (.xlsx)</a></p>
+        &middot; <a href="data/rates_and_programs_database.xlsx" download>Download database (.xlsx)</a></p>
     </div>
     <button id="theme" type="button" aria-label="Toggle dark mode">◐</button>
   </header>
 
   <section class="filters" aria-label="Filters">
-    <input id="q" type="search" placeholder="Search utility, program, state…" aria-label="Search">
+    <input id="q" type="search" placeholder="Search utility, rate or program, description…" aria-label="Search">
     <select id="f-region" aria-label="Region"><option value="">All regions</option></select>
-    <select id="f-type" aria-label="Program type"><option value="">All program types</option></select>
-    <select id="f-notice" aria-label="Notice"><option value="">Any notice</option></select>
-    <select id="f-status" aria-label="Coding status">
-      <option value="">Coded + queued</option><option value="coded">Coded only</option><option value="to_code">Awaiting coding</option><option value="excluded">Excluded</option>
-    </select>
-    <label class="chk"><input id="f-ind" type="checkbox" checked> Industrial-relevant only</label>
+    <select id="f-cat" aria-label="Rate / program type"><option value="">All rate &amp; program types</option></select>
+    <select id="f-entry" aria-label="Entry type"><option value="">Rates, riders &amp; programs</option></select>
+    <select id="f-disp" aria-label="Dispatchability"><option value="">Any dispatchability</option></select>
+    <select id="f-src" aria-label="Source"><option value="">All sources</option></select>
     <button id="reset" type="button">Reset</button>
   </section>
 
   <section class="tiles" aria-live="polite">
-    <div class="tile"><div class="num" id="t-n">–</div><div class="lab">program records</div></div>
-    <div class="tile"><div class="num" id="t-u">–</div><div class="lab">unique programs</div></div>
-    <div class="tile"><div class="num" id="t-pa">–</div><div class="lab">program administrators</div></div>
+    <div class="tile"><div class="num" id="t-n">–</div><div class="lab">rates &amp; programs</div></div>
+    <div class="tile"><div class="num" id="t-u">–</div><div class="lab">utilities &amp; administrators</div></div>
     <div class="tile"><div class="num" id="t-st">–</div><div class="lab">states</div></div>
-    <div class="tile"><div class="num" id="t-q">–</div><div class="lab">awaiting coding</div></div>
+    <div class="tile"><div class="num" id="t-d">–</div><div class="lab">dispatchable</div></div>
   </section>
 
   <section class="grid">
     <div class="card">
-      <h2>Programs by state <span class="hint">shade = number of records &middot; hatched = identified, not yet coded &middot; click a state to filter</span></h2>
-      <svg id="map" viewBox="0 0 975 610" role="img" aria-label="Map of program counts by state"></svg>
+      <h2>Rates &amp; programs by state <span class="hint">shade = entries available in the state (multi-state entries count in each) &middot; click a state to filter</span></h2>
+      <svg id="map" viewBox="0 0 975 610" role="img" aria-label="Map of rate and program counts by state"></svg>
       <div class="legend" id="map-legend"></div>
     </div>
     <div class="card">
-      <h2>Shortest advance notice <span class="hint">unique coded programs</span></h2>
-      <div id="bars" class="bars"></div>
-      <h2 style="margin-top:18px">Incentive components <span class="hint">share of unique coded programs</span></h2>
-      <div id="bars2" class="bars"></div>
+      <h2>Rate &amp; program type <span class="hint">share of entries; an entry can have several</span></h2>
+      <div id="bars" class="bars wide"></div>
+      <h2 style="margin-top:18px">Source <span class="hint">share of entries</span></h2>
+      <div id="bars2" class="bars wide"></div>
     </div>
   </section>
 
   <section class="card">
-    <h2>Program table <span class="hint" id="tbl-hint"></span>
+    <h2>Rates &amp; programs <span class="hint" id="tbl-hint"></span>
       <button id="dl" type="button" class="link">Download filtered CSV</button></h2>
     <div class="tablewrap">
       <table id="tbl">
         <thead><tr>
-          <th data-k="state">State</th><th data-k="pa_name">Program administrator</th><th data-k="prog_name">Program</th>
-          <th data-k="program_type">Type</th><th data-k="notice_tier">Notice</th><th data-k="event_season">Season</th>
-          <th data-k="incentive_type">Incentive</th><th data-k="coding_status">Status</th>
+          <th data-k="state_label">State</th><th data-k="utility">Utility / administrator</th><th data-k="name">Rate or program</th>
+          <th data-k="entry_type">Entry</th><th data-k="program_rate_type">Type</th><th data-k="dispatchable">Dispatch</th>
+          <th data-k="min_demand">Min. demand</th><th data-k="source">Source</th>
         </tr></thead>
         <tbody></tbody>
       </table>
     </div>
   </section>
 
-  <section class="card">
-    <h2>Trends in reported industrial demand response (EIA-861)</h2>
-    <div class="figs">
-      <figure><img src="figures/fig7_eia_industrial_mw_forecast.png" alt="Industrial DR peak savings 2013-2024 with forecast"><figcaption>Industrial DR potential and actual peak savings with 2030 forecast. The balanced panel (utilities reporting every year) is the preferred trend signal.</figcaption></figure>
-      <figure><img src="figures/fig9_eia_regional.png" alt="Industrial DR potential by region"><figcaption>Regional industrial potential. Restructured-market DR enrolled through RTO/ISO providers is largely absent from utility reporting.</figcaption></figure>
-    </div>
-  </section>
-
   <footer>
-    Sources: LBNL demand flexibility program dataset (2026); REFLEX Automated C&amp;I screening; EIA Form 861 (2013–2024).
-    Records marked <em>awaiting coding</em> were identified but not yet characterized. Program terms change; verify with the program administrator.
-    Built by a repeatable pipeline &mdash; see the repository README.
+    Sources: LBNL Rates and Programs Database (base, Dec. 17, 2026); LBNL demand flexibility program dataset (2026), industrial-relevant C&amp;I programs;
+    FEMP Utility Program Navigator (demand response and time-variable pricing; data updated Sep. 30, 2025).
+    FEMP entries carry only FEMP's summary, and entries marked "review" have no stated customer class. The workbook's <em>Merge Notes</em> sheet
+    lists every skipped duplicate and removed program. Terms change; verify with the utility.
   </footer>
   <div id="tip" role="tooltip"></div>
 </div>
 <script src="vendor/d3.min.js"></script>
 <script src="vendor/topojson-client.min.js"></script>
-<script src="app.js"></script>
+<script src="rates.js"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@ This repository supports REFLEX Task 2.6 (Utility Programs & Rates) and Mileston
 
 - a repeatable dataset of utility demand-flexibility programs open to industrial customers
 - the Rates and Programs Database merged with the industrial programs from the LBNL and FEMP sources (no residential, de-duplicated)
-- a searchable map and table site for GitHub Pages (program explorer + rates & programs database page)
+- a searchable map and table site for GitHub Pages, with the 632-entry Rates & Programs Database as the home page and the industrial program explorer at `programs.html`
 - an analysis of the data: descriptive statistics, machine learning, and EIA-861 forecasts
 - a conference paper draft and a results deck
 
@@ -18,7 +18,7 @@ pipeline/   build_dataset.py   merge sources -> data/programs.csv, docs/data/pro
             config.yaml        input paths, regions, which program types count as industrial-relevant
             manual_coding.csv  team-maintained coding; created on first run, never overwritten
 analysis/   run_analysis.py    -> results.json, figures/, tables/
-docs/       static explorer (index.html + app.js, rates.html + rates.js, style.css, vendor/, data/)  <- GitHub Pages root
+docs/       static site (index.html + rates.js for the 632-entry database; programs.html + app.js for the industrial explorer; style.css, vendor/, data/) <- GitHub Pages root
 paper/      build_paper.py     -> REFLEX_ACEEE2027_industrial_programs_DRAFT.docx; ACEEE_SSI2027_proposal.md
 deck/       build_deck.py      -> REFLEX_Task2.6_programs_results_DRAFT.pptx (uses the Task 2.6 slide master)
 ```
