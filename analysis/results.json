@@ -1,240 +1,178 @@
 {
   "dataset": {
-    "records_total": 338,
-    "records_coded": 324,
-    "records_to_code": 0,
-    "industrial_records": 92,
-    "industrial_unique_programs": 80,
-    "industrial_pas": 51,
-    "industrial_states": 32,
-    "industrial_queue": 0,
-    "excluded": 14,
-    "industrial_unique_by_source": {
+    "entries_total": 632,
+    "program_related_entries": 221,
+    "rate_related_entries": 411,
+    "unique_utilities_and_administrators": 197,
+    "states_total": 49,
+    "jurisdictions_total": 50,
+    "unrepresented_states": [
+      "AK"
+    ],
+    "state_entry_mentions": 715,
+    "multi_state_entries": 27,
+    "entries_by_source": {
+      "Base": 266,
       "LBNL": 52,
-      "REFLEX-added": 28
+      "FEMP": 314
     },
-    "industrial_unique_by_region": {
-      "West": 29,
-      "Northeast/Mid-Atlantic": 23,
-      "Southeast": 12,
-      "Midwest/Central": 8,
-      "Texas": 8
+    "entries_by_entry_type": {
+      "Rate": 385,
+      "Rider - Rate": 26,
+      "Program": 159,
+      "Rider - Program": 62
     },
-    "industrial_unique_by_type": {
-      "Automated C&I": 35,
-      "Large C&I DR": 19,
-      "Battery storage": 10,
-      "Agriculture": 5,
-      "Interruptible/Curtailment": 4,
-      "Aggregator": 3,
-      "Standby generator": 2,
-      "Thermal storage": 2
-    },
-    "technology_not_required": 8
-  },
-  "notice_tiers": {
-    "None / real-time": 5,
-    "Under 1 hour": 15,
-    "1-4 hours": 19,
-    "Day-ahead": 19,
-    "Not specified": 22
-  },
-  "characteristics": {
-    "Ancillary / frequency services": 2,
-    "Upfront / enablement payment": 9,
-    "Requires a specific rate/tariff": 19,
-    "Capacity / reservation payment": 28,
-    "Customer may opt out of events": 29,
-    "Dispatched in grid emergencies": 40,
-    "Summer-only event season": 41,
-    "Performance payment": 52
-  },
-  "reflex_fields": {
-    "participation_pathway": {
-      "n": 78,
-      "counts": {
-        "direct or aggregator": 33,
-        "direct": 30,
-        "aggregator": 15
+    "source_by_entry_type": {
+      "Base": {
+        "Rate": 205,
+        "Rider - Rate": 18,
+        "Program": 11,
+        "Rider - Program": 32
+      },
+      "LBNL": {
+        "Rate": 0,
+        "Rider - Rate": 0,
+        "Program": 52,
+        "Rider - Program": 0
+      },
+      "FEMP": {
+        "Rate": 180,
+        "Rider - Rate": 8,
+        "Program": 96,
+        "Rider - Program": 30
       }
     },
-    "penalty_type": {
-      "n": 61,
-      "counts": {
-        "forfeit/reduced payment": 47,
-        "removal from program": 18,
-        "per-kW or per-kWh penalty": 6,
-        "none": 5
+    "entries_by_region": {
+      "West": 164,
+      "Northeast/Mid-Atlantic": 122,
+      "Southeast": 150,
+      "Texas": 29,
+      "Midwest/Central": 176
+    },
+    "entries_by_state": {
+      "CA": 60,
+      "FL": 40,
+      "NY": 33,
+      "TX": 29,
+      "WI": 24,
+      "IN": 23,
+      "MD": 23,
+      "MI": 20,
+      "MN": 20,
+      "AZ": 18,
+      "OH": 17,
+      "NC": 17,
+      "MA": 16,
+      "ND": 16,
+      "KY": 16,
+      "AL": 15,
+      "WA": 15,
+      "OR": 14,
+      "VA": 14,
+      "CO": 13,
+      "OK": 13,
+      "MO": 13,
+      "GA": 13,
+      "AR": 13,
+      "CT": 12,
+      "SC": 12,
+      "NE": 12,
+      "NM": 11,
+      "IL": 11,
+      "IA": 11,
+      "WY": 11,
+      "VT": 11,
+      "ME": 11,
+      "SD": 11,
+      "ID": 10,
+      "PA": 10,
+      "NH": 10,
+      "NV": 8,
+      "NJ": 8,
+      "LA": 8,
+      "UT": 7,
+      "KS": 7,
+      "WV": 7,
+      "RI": 6,
+      "MS": 6,
+      "TN": 5,
+      "HI": 4,
+      "MT": 4,
+      "DE": 4,
+      "DC": 3
+    },
+    "category_incidence": {
+      "Time-of-Use": 306,
+      "Interruptible / curtailable": 258,
+      "Dynamic / market pricing": 54,
+      "Other": 35,
+      "Critical Peak Pricing": 29,
+      "Standby service": 6,
+      "Cogeneration / SPP": 2
+    },
+    "dispatchability": {
+      "Dispatchable": 272,
+      "Both": 13,
+      "Non-Dispatchable": 345,
+      "Other": 2
+    },
+    "dispatchability_by_entry_type": {
+      "Rate": {
+        "Dispatchable": 49,
+        "Both": 13,
+        "Non-Dispatchable": 323,
+        "Other": 0
+      },
+      "Rider - Rate": {
+        "Dispatchable": 6,
+        "Both": 0,
+        "Non-Dispatchable": 20,
+        "Other": 0
+      },
+      "Program": {
+        "Dispatchable": 157,
+        "Both": 0,
+        "Non-Dispatchable": 2,
+        "Other": 0
+      },
+      "Rider - Program": {
+        "Dispatchable": 60,
+        "Both": 0,
+        "Non-Dispatchable": 0,
+        "Other": 2
       }
     },
-    "program_status": {
-      "n": 80,
-      "counts": {
-        "active": 77,
-        "pilot": 3
-      }
+    "field_record_counts": {
+      "Minimum demand": 222,
+      "Maximum demand": 112,
+      "Availability": 315,
+      "Incentive type": 308,
+      "Incentive amount": 101,
+      "Event period": 132,
+      "Curtailment notice": 130,
+      "Maximum event hours": 87,
+      "Penalty": 124,
+      "Time-of-use periods": 174,
+      "Eligibility screen": 366,
+      "Source link": 631
     },
-    "min_size_kw": {
-      "n": 32,
-      "median": 100.0,
-      "share_le_100kw": 72
+    "field_record_percentages": {
+      "Minimum demand": 35.1,
+      "Maximum demand": 17.7,
+      "Availability": 49.8,
+      "Incentive type": 48.7,
+      "Incentive amount": 16.0,
+      "Event period": 20.9,
+      "Curtailment notice": 20.6,
+      "Maximum event hours": 13.8,
+      "Penalty": 19.6,
+      "Time-of-use periods": 27.5,
+      "Eligibility screen": 57.9,
+      "Source link": 99.8
     },
-    "contract_term_months": {
-      "n": 22,
-      "median": 36.0
-    },
-    "wholesale_linkage": {
-      "n": 80,
-      "linked": 23
-    },
-    "baseline_n": 77
-  },
-  "events": {
-    "event_hours_n": 57,
-    "event_hours_median": 4.0,
-    "event_hours_3to4_share": 77,
-    "event_count_n": 38,
-    "event_count_median": 14.0,
-    "event_count_min": 5.0,
-    "event_count_max": 365.0
-  },
-  "price_of_speed": {
-    "n": 44,
-    "spearman_rho": 0.01,
-    "spearman_p": 0.946,
-    "log_log_slope": 0.034,
-    "log_log_slope_p": 0.51,
-    "median_usd_kw_yr_under_1hr": 60.0,
-    "median_usd_kw_yr_1hr_plus": 35.0
-  },
-  "classifier": {
-    "n": 293,
-    "n_ci": 113,
-    "auc_rf_mean": 0.701,
-    "auc_rf_sd": 0.066,
-    "auc_lr_mean": 0.677,
-    "auc_lr_sd": 0.078,
-    "top_features": [
-      {
-        "feature": "Shortest notice (min)",
-        "perm_importance": 0.085,
-        "direction_ci": "-"
-      },
-      {
-        "feature": "Max event duration",
-        "perm_importance": 0.053,
-        "direction_ci": "-"
-      },
-      {
-        "feature": "Upfront incentive",
-        "perm_importance": 0.052,
-        "direction_ci": "-"
-      },
-      {
-        "feature": "Max events per year",
-        "perm_importance": 0.041,
-        "direction_ci": "-"
-      },
-      {
-        "feature": "Performance incentive",
-        "perm_importance": 0.031,
-        "direction_ci": "+"
-      },
-      {
-        "feature": "Summer-only season",
-        "perm_importance": 0.026,
-        "direction_ci": "+"
-      }
-    ]
-  },
-  "clusters": {
-    "k": 3,
-    "silhouette": {
-      "2": 0.232,
-      "3": 0.252,
-      "4": 0.224,
-      "5": 0.248,
-      "6": 0.222,
-      "7": 0.224
-    },
-    "min_cluster_size": {
-      "2": 28,
-      "3": 10,
-      "4": 10,
-      "5": 10,
-      "6": 10,
-      "7": 2
-    },
-    "bootstrap_ari_median": 0.96,
-    "ari_vs_program_type": 0.32,
-    "sizes": {
-      "0": 25,
-      "1": 45,
-      "2": 10
-    },
-    "dominant_type": {
-      "0": "Large C&I DR",
-      "1": "Automated C&I",
-      "2": "Automated C&I"
-    },
-    "examples": {
-      "0": "MidAmerican Energy: Curtailment Program (Rider CS - Curtai; CenterPoint Energy: CenterPoint Energy Aggregated Demand R; Indiana Michigan: Emergency Demand Response (Rider D.R.S",
-      "1": "Connecticut Green: Energy Storage Solutions; Eversource: Energy Storage Solutions; United Illuminating: Energy Storage Solutions",
-      "2": "Delmarva Power: PJM Demand Response Program (via Curta; Consolidated Edison: Smart Usage Rewards for Aggregators or; Tennessee Valley: Peak Rewards"
-    },
-    "profile": {
-      "0": {
-        "Max event duration": 5.0,
-        "Max events per year": 10.0,
-        "Shortest notice (min)": 355.0,
-        "Grid-emergency dispatch": 0.88,
-        "Frequency services": null,
-        "Requires specific rate": null,
-        "Event opt-out allowed": null,
-        "Pilot": null,
-        "Upfront incentive": 0.0,
-        "Capacity/retention incentive": 0.44,
-        "Performance incentive": 0.84,
-        "Free device": null,
-        "Summer-only season": 0.44,
-        "All-year season": 0.36,
-        "Includes winter": 0.08
-      },
-      "1": {
-        "Max event duration": 3.25,
-        "Max events per year": 49.32,
-        "Shortest notice (min)": 702.39,
-        "Grid-emergency dispatch": 0.44,
-        "Frequency services": 0.04,
-        "Requires specific rate": 0.38,
-        "Event opt-out allowed": 0.58,
-        "Pilot": 0.02,
-        "Upfront incentive": 0.2,
-        "Capacity/retention incentive": 0.38,
-        "Performance incentive": 0.69,
-        "Free device": 0.09,
-        "Summer-only season": 0.56,
-        "All-year season": 0.18,
-        "Includes winter": 0.04
-      },
-      "2": {
-        "Max event duration": 4.0,
-        "Max events per year": 8.0,
-        "Shortest notice (min)": 200.0,
-        "Grid-emergency dispatch": 0.67,
-        "Frequency services": 0.0,
-        "Requires specific rate": 0.29,
-        "Event opt-out allowed": 0.43,
-        "Pilot": 0.14,
-        "Upfront incentive": null,
-        "Capacity/retention incentive": null,
-        "Performance incentive": null,
-        "Free device": 0.0,
-        "Summer-only season": 0.5,
-        "All-year season": 0.1,
-        "Includes winter": 0.1
-      }
-    }
+    "eligibility_review_entries": 73,
+    "eligibility_screened_entries": 366,
+    "source_composition_note": "The 632 rows are rates and program entries, not 632 distinct demand-response programs. Multi-state entries count once in the total and once in every listed state."
   },
   "eia": {
     "years": [
@@ -245,42 +183,42 @@
       "potential_mw_ind": {
         "kendall_tau": -0.64,
         "p": 0.006,
-        "theil_sen_slope_per_yr": -205.073,
+        "theil_sen_slope_per_year": -205.073,
         "first": 16504.6,
         "last": 14439.16
       },
       "actual_mw_ind": {
         "kendall_tau": -0.31,
         "p": 0.218,
-        "theil_sen_slope_per_yr": -162.879,
+        "theil_sen_slope_per_year": -162.879,
         "first": 6883.1,
         "last": 5080.39
       },
       "usd_per_kw_potential_ind": {
         "kendall_tau": 0.53,
         "p": 0.026,
-        "theil_sen_slope_per_yr": 1.692,
+        "theil_sen_slope_per_year": 1.692,
         "first": 31.19,
         "last": 41.74
       },
       "kw_per_customer_ind": {
         "kendall_tau": 0.42,
         "p": 0.087,
-        "theil_sen_slope_per_yr": 11.087,
+        "theil_sen_slope_per_year": 11.087,
         "first": 288.9,
         "last": 331.11
       },
       "ind_share_potential": {
         "kendall_tau": -0.49,
         "p": 0.041,
-        "theil_sen_slope_per_yr": -0.007,
+        "theil_sen_slope_per_year": -0.007,
         "first": 0.53,
         "last": 0.46
       },
       "potential_mw_ind_balanced": {
         "kendall_tau": -0.38,
         "p": 0.121,
-        "theil_sen_slope_per_yr": -175.229,
+        "theil_sen_slope_per_year": -175.229,
         "first": 11459.1,
         "last": 9168.54
       }
@@ -494,10 +432,8 @@
     "incentives_musd_ind_2024": 603.0,
     "enrolled_ind_2014": 57129,
     "enrolled_ind_2024": 43608,
-    "n_utilities_ind_2014": 164,
-    "n_utilities_ind_2024": 133,
     "balanced_panel_utility_states": 55,
-    "note_reporting": "West decline is a reporting artifact: Southern California Edison reported 3,051 MW industrial potential in 2014 vs 166 MW in 2016; PG&E does not report after 2016. Restructured-market industrial DR enrolled via RTO/ISO curtailment service providers is largely absent from utility EIA-861 reporting (e.g., Northeast/PJM). Balanced panel is the preferred trend signal.",
+    "note_reporting": "EIA-861 is a separate utility reporting panel and is not linked record-by-record to the 632-entry Rates & Programs Database. Reported industrial DR excludes much RTO/ISO-direct activity.",
     "sce_potential_mw_ind": {
       "2013": 1536.0,
       "2014": 3051.0,
@@ -512,7 +448,7 @@
       "2023": 479.0,
       "2024": 389.0
     },
-    "note_2013": "2013 industrial enrollment (155,893) is an outlier vs. 2014 (57,129); trend tests and forecasts use 2014-2024.",
+    "note_2013": "2013 industrial enrollment is an outlier; trend tests and forecasts use 2014-2024.",
     "regional_2014_2024_gw": {
       "West": [
         4.17,

@@ -1,6 +1,8 @@
-# Dataset QA report (2026-12-10)
+# Industrial program merge-input QA report (2026-12-21)
 
-- Total program records: **338** (324 coded, 0 awaiting coding, 14 excluded)
+This report describes the supporting industrial-program coding dataset used as input to the merged 632-entry Rates & Programs Database.
+
+- Industrial-program input records: **338** (324 coded, 0 awaiting coding, 14 excluded)
 - Industrial-relevant records: **92** = **80 unique programs** (92 records coded)
 - Industrial unique programs by region: West 29, Northeast/Mid-Atlantic 23, Southeast 12, Midwest/Central 8, Texas 8
 - Program administrators: 105; states: 49

@@ -1,4 +1,4 @@
-# REFLEX Task 2.6 program dataset - pipeline configuration.
+# REFLEX Task 2.6 rates and programs dataset - pipeline configuration.
 # All paths are relative to the repository root unless absolute.
 inputs:
   lbnl_programs: data/raw/lbnl_demand_flexibility_program_data_2026.xlsx
@@ -12,8 +12,8 @@ eia861:
   url_current: https://www.eia.gov/electricity/data/eia861/zip/f861{year}.zip
   url_archive: https://www.eia.gov/electricity/data/eia861/archive/zip/f861{year}.zip
 outputs:
-  programs_csv: data/programs.csv
-  programs_json: docs/data/programs.json
+  programs_csv: data/industrial_programs.csv
+  programs_json: data/industrial_programs.json
   programs_xlsx: data/reflex_industrial_program_data_2026.xlsx   # augmented LBNL workbook (industrial gap closed)
   coding_queue: data/coding_queue.csv
   qa_report: data/qa_report.md

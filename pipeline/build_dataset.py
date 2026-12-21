@@ -529,8 +529,9 @@ def main():
 
     ind = out[out.industrial_relevant == 1]
     lines = [
-        f"# Dataset QA report ({dt.date.today().isoformat()})", "",
-        f"- Total program records: **{len(out)}** ({out.coding_status.isin(['coded', 'verified']).sum()} coded, "
+        f"# Industrial program merge-input QA report ({dt.date.today().isoformat()})", "",
+        "This report describes the supporting industrial-program coding dataset used as input to the merged 632-entry Rates & Programs Database.", "",
+        f"- Industrial-program input records: **{len(out)}** ({out.coding_status.isin(['coded', 'verified']).sum()} coded, "
         f"{len(queue)} awaiting coding, {(out.coding_status == 'excluded').sum()} excluded)",
         f"- Industrial-relevant records: **{len(ind)}** = **{ind.program_key.nunique()} unique programs** "
         f"({ind.coding_status.isin(['coded', 'verified']).sum()} records coded)",

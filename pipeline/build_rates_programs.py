@@ -1,10 +1,10 @@
 """Build the merged Rates and Programs Database and its explorer data.
 
   1. Classify FEMP Utility Program Navigator DR + time-variable pricing entries by customer class (femp_classify.py).
-  2. Merge industrial LBNL programs (from data/programs.csv, so run `make data` first) and FEMP programs into the
+  2. Merge industrial LBNL programs (from data/industrial_programs.csv, so run `make data` first) and FEMP programs into the
      Rates and Programs Database base workbook, removing residential and duplicates (merge_rates_programs.py).
      The merged workbook has a 'Merge Notes' sheet listing every skipped duplicate and removed program.
-  3. Write data/rates_programs.csv and docs/data/rates_programs.json for the explorer's rates page.
+  3. Write data/rates_programs.csv and docs/data/rates_programs.json for the 632-entry explorer.
 
 Run from the repository root:  python3 -E pipeline/build_rates_programs.py
 """

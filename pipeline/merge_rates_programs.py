@@ -3,7 +3,7 @@
 
 Usage: python3 -E pipeline/merge_rates_programs.py BASE.xlsx PROGRAMS.csv FEMP_CLASSIFIED.csv EIA861_2024.zip OUT.xlsx
   (normally run by pipeline/build_rates_programs.py, i.e. `make rates`)
-  PROGRAMS.csv = reflex-program-explorer/data/programs.csv (LBNL records with normalized fields + REFLEX coding)
+  PROGRAMS.csv = reflex-program-explorer/data/industrial_programs.csv (LBNL records with normalized fields + REFLEX coding)
 """
 import datetime as dt
 import difflib

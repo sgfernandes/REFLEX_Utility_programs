@@ -1,5 +1,5 @@
-/* REFLEX rates & programs database page - static, no build step. Reads data/rates_programs.json produced by
-   pipeline/build_rates_programs.py. Shares style.css, the map and the theme toggle with the program explorer. */
+/* REFLEX 632-entry Rates & Programs Database - static, no build step. Reads
+   data/rates_programs.json produced by pipeline/build_rates_programs.py. */
 (() => {
   "use strict";
   const CATS = ["Time-of-Use", "Critical Peak Pricing", "Dynamic / market pricing", "Interruptible / curtailable", "Standby service", "Cogeneration / SPP", "Other"];

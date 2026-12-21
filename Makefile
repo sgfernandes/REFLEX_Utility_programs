@@ -17,13 +17,13 @@ rates: data      ## Rates & Programs Database + industrial LBNL and FEMP program
 	mkdir -p docs/data
 	cp data/rates_and_programs_database.xlsx docs/data/
 
-analysis: data   ## descriptive stats, ML, forecasts -> analysis/results.json + figures
+analysis: rates  ## 632-entry inventory analysis and separate EIA context -> results + figures
 	$(PY) analysis/run_analysis.py
 
-site: analysis   ## copy figures used by the explorer
-	mkdir -p docs/figures
-	cp analysis/figures/fig7_eia_industrial_mw_forecast.png analysis/figures/fig9_eia_regional.png docs/figures/
-	cp data/reflex_industrial_program_data_2026.xlsx docs/data/
+site: rates analysis   ## publish the merged dataset asset used by the explorer
+	mkdir -p docs/data
+	cp data/rates_and_programs_database.xlsx docs/data/
+	rm -f docs/data/programs.json docs/data/reflex_industrial_program_data_2026.xlsx
 
 paper: analysis
 	$(PY) paper/build_paper.py
