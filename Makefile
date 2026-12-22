@@ -23,7 +23,6 @@ analysis: rates  ## 632-entry inventory analysis and separate EIA context -> res
 site: rates analysis   ## publish the merged dataset asset used by the explorer
 	mkdir -p docs/data
 	cp data/rates_and_programs_database.xlsx docs/data/
-	cp docs/index.html docs/programs.html
 	rm -f docs/data/programs.json docs/data/reflex_industrial_program_data_2026.xlsx
 
 paper: analysis

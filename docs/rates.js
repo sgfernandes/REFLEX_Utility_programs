@@ -4,6 +4,8 @@
   "use strict";
   const CATS = ["Time-of-Use", "Critical Peak Pricing", "Dynamic / market pricing", "Interruptible / curtailable", "Standby service", "Cogeneration / SPP", "Other"];
   const SOURCES = { Base: "Rates & Programs Database", LBNL: "LBNL demand flexibility dataset", FEMP: "FEMP Utility Program Navigator" };
+  const PROGRAM_ENTRY_TYPES = new Set(["Program", "Rider - Program"]);
+  const PROGRAMS_ONLY = /(?:^|\/)programs\.html$/i.test(window.location.pathname);
   const $ = (s) => document.querySelector(s);
   const css = (v) => getComputedStyle($(".viz-root")).getPropertyValue(v).trim();
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -63,12 +65,13 @@
       .on("mousemove", (e, d) => {
         const recs = by[FIPS[d.id]] || [], cats = {};
         for (const r of recs) for (const c of r.categories) cats[c] = (cats[c] || 0) + 1;
-        showTip(`<strong>${esc(d.properties.name)}</strong> · ${recs.length} entr${recs.length === 1 ? "y" : "ies"}` + (recs.length ? "<br>" : "") +
+        const noun = PROGRAMS_ONLY ? "program entr" : "entr";
+        showTip(`<strong>${esc(d.properties.name)}</strong> · ${recs.length} ${noun}${recs.length === 1 ? "y" : "ies"}` + (recs.length ? "<br>" : "") +
           Object.entries(cats).sort((a, b) => b[1] - a[1]).map(([c, n]) => `${esc(c)}: ${n}`).join("<br>"), e.clientX, e.clientY);
       })
       .on("mouseleave", hideTip)
       .on("click", (e, d) => { const st = FIPS[d.id]; if (!by[st] && st !== stateFilter) return; stateFilter = stateFilter === st ? "" : st; hideTip(); render(); });
-    $("#map-legend").innerHTML = `<span>Entries:</span>` +
+    $("#map-legend").innerHTML = `<span>${PROGRAMS_ONLY ? "Program entries:" : "Entries:"}</span>` +
       BIN_LABELS.map((l, i) => `<span><span class="sw" style="background:${ramp[i]}"></span>${l}</span>`).join("") +
       (stateFilter ? `<span>· filtered to <strong>${esc(stateFilter)}</strong> (click again to clear)</span>` : "");
   }
@@ -121,7 +124,7 @@
       const d = document.createElement("tr"); d.className = "detail";
       d.innerHTML = `<td colspan="8">${detailHtml(rows[+tr.dataset.i])}</td>`; tr.after(d);
     }));
-    $("#tbl-hint").textContent = `${rows.length} entries · click a row for details · click a header to sort`;
+    $("#tbl-hint").textContent = `${rows.length} ${PROGRAMS_ONLY ? "program entries" : "entries"} · click a row for details · click a header to sort`;
     window.__rows = rows;
   }
 
@@ -146,7 +149,7 @@
 
   Promise.all([fetch("data/rates_programs.json").then((r) => r.json()), fetch("vendor/states-albers-10m.json").then((r) => r.json())])
   .then(([data, topo]) => {
-    ALL = data.records;
+    ALL = PROGRAMS_ONLY ? data.records.filter((r) => PROGRAM_ENTRY_TYPES.has(r.entry_type)) : data.records;
     $("#generated").textContent = `data built ${data.generated}`;
     fillSelect($("#f-region"), [...new Set(ALL.flatMap((r) => r.regions))].sort());
     fillSelect($("#f-cat"), CATS.filter((c) => ALL.some((r) => r.categories.includes(c))));
@@ -163,7 +166,10 @@
     }));
     $("#dl").addEventListener("click", () => {
       const blob = new Blob([toCsv(window.__rows || [])], { type: "text/csv" });
-      const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "reflex_rates_programs_filtered.csv" });
+      const a = Object.assign(document.createElement("a"), {
+        href: URL.createObjectURL(blob),
+        download: PROGRAMS_ONLY ? "reflex_program_entries_filtered.csv" : "reflex_rates_programs_filtered.csv",
+      });
       a.click(); URL.revokeObjectURL(a.href);
     });
     initMap(topo); render();
